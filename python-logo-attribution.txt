@@ -1,0 +1,4 @@
+Python logo: Python Software Foundation.
+Source: https://www.python.org/community/logos/
+Asset: https://s3.dualstack.us-east-2.amazonaws.com/pythondotorg-assets/media/files/python-logo-only.svg
+The Python logo is a trademark of the Python Software Foundation.

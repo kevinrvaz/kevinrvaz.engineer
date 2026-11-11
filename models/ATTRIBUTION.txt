@@ -1,0 +1,14 @@
+Robot model sources
+
+SO-101: haixuantao/dora-bambot, URDF/so101.urdf and referenced meshes.
+https://huggingface.co/haixuantao/dora-bambot/blob/main/URDF/so101.urdf
+Underlying SO-101 design: TheRobotStudio/SO-ARM100.
+https://github.com/TheRobotStudio/SO-ARM100
+
+Reachy Mini: Pollen Robotics, reachy_mini.
+https://github.com/pollen-robotics/reachy_mini/tree/main/src/reachy_mini/descriptions/reachy_mini/urdf
+Apache-2.0 license included in reachy-mini/LICENSE.
+
+Display derivatives: collision/inertial elements removed and package mesh URLs
+made relative. STL meshes are losslessly gzip compressed. Geometry and joint transforms retained. Materials and poses are
+adjusted at runtime for this portfolio illustration; this is not a physics simulation.
