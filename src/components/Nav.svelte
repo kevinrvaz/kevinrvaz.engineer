@@ -1,9 +1,10 @@
 <script>
   import { onMount } from 'svelte';
+  import { createBackgroundMusic } from '../lib/backgroundMusic.js';
 
   let isMenuOpen = false;
-  let isMusicPlaying = true;
-  let audioElement;
+  let isMusicPlaying = false;
+  let music;
 
   const navItems = [
     { href: '#about', label: 'About' },
@@ -22,35 +23,15 @@
   }
 
   function toggleMusic() {
-    if (isMusicPlaying) {
-      audioElement.pause();
-    } else {
-      audioElement.play();
-    }
-    isMusicPlaying = !isMusicPlaying;
+    music?.toggle();
   }
 
   onMount(() => {
-    audioElement = new Audio('/bgmusic.mp3');
-    audioElement.loop = true;
-    audioElement.volume = 0.3;
-    isMusicPlaying = false;
-
-    const startMusic = () => {
-      if (!isMusicPlaying) {
-        audioElement.play().then(() => {
-          isMusicPlaying = true;
-        });
-      }
-      document.removeEventListener('click', startMusic);
-      document.removeEventListener('keydown', startMusic);
-      document.removeEventListener('touchstart', startMusic);
-    };
-
-    // Add listeners for first user interaction
-    document.addEventListener('click', startMusic);
-    document.addEventListener('keydown', startMusic);
-    document.addEventListener('touchstart', startMusic);
+    const player = createBackgroundMusic(`${import.meta.env.BASE_URL}bgmusic.mp3`, playing => {
+      isMusicPlaying = playing;
+    });
+    music = player;
+    return () => player.dispose();
   });
 </script>
 
@@ -74,7 +55,7 @@
         </a>
       </li>
       <li>
-        <button class="music-toggle" on:click={toggleMusic} aria-label="Toggle music">
+        <button class="music-toggle" data-music-toggle on:click={toggleMusic} aria-label={isMusicPlaying ? 'Mute music' : 'Play music'} aria-pressed={isMusicPlaying}>
           {#if isMusicPlaying}
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -104,7 +85,7 @@
     background: rgba(5, 5, 10, 0.95);
     backdrop-filter: blur(10px);
     border-bottom: 3px solid;
-    border-image: linear-gradient(90deg, #ff00ff, #00ffff, #ffff00) 1;
+    border-image: linear-gradient(90deg, var(--accent-secondary), var(--accent), var(--accent)) 1;
   }
 
   .nav-container {
@@ -118,21 +99,14 @@
 
   .logo {
     font-size: 2rem;
-    font-weight: 900;
-    color: #fff;
-    text-shadow:
-      -2px -2px 0 #ff00ff,
-      2px 2px 0 #00ffff;
-    letter-spacing: 2px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.04em;
     transition: all 0.3s ease;
     position: relative;
   }
 
   .logo:hover {
-    text-shadow:
-      -4px -4px 0 #ff00ff,
-      4px 4px 0 #00ffff,
-      0 0 20px rgba(255, 0, 255, 0.5);
     transform: scale(1.1);
   }
 
@@ -144,11 +118,10 @@
   }
 
   li a {
-    color: #fff;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 0.85rem;
+    color: var(--text-primary);
+    font-weight: 600;
+    letter-spacing: 0;
+    font-size: var(--text-small-size);
     padding: 0.5rem 1rem;
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
@@ -162,7 +135,7 @@
     left: 50%;
     width: 0;
     height: 2px;
-    background: linear-gradient(90deg, #ff00ff, #00ffff);
+    background: linear-gradient(90deg, var(--accent-secondary), var(--accent));
     transition: all 0.3s ease;
     transform: translateX(-50%);
   }
@@ -172,19 +145,15 @@
   }
 
   li a:hover {
-    color: #00ffff;
-    text-shadow:
-      0 0 10px rgba(0, 255, 255, 0.8),
-      -1px 0 #ff00ff,
-      1px 0 #00ffff;
+    color: var(--accent);
   }
 
   .github-link {
     padding: 0.5rem 1.25rem !important;
-    border: 2px solid #ffff00 !important;
+    border: 2px solid var(--accent) !important;
     border-radius: 0 !important;
-    color: #ffff00 !important;
-    box-shadow: 3px 3px 0 #ff00ff;
+    color: var(--accent) !important;
+    box-shadow: 3px 3px 0 var(--accent-secondary);
     background: transparent;
   }
 
@@ -193,19 +162,18 @@
   }
 
   .github-link:hover {
-    background: #ffff00 !important;
-    color: #000 !important;
+    background: var(--accent) !important;
+    color: var(--text-on-accent) !important;
     transform: translate(-3px, -3px);
-    box-shadow: 6px 6px 0 #ff00ff;
-    text-shadow: none !important;
+    box-shadow: 6px 6px 0 var(--accent-secondary);
   }
 
   .music-toggle {
     padding: 0.5rem;
-    border: 2px solid #ffff00;
+    border: 2px solid var(--accent);
     background: transparent;
-    color: #ffff00;
-    box-shadow: 3px 3px 0 #ff00ff;
+    color: var(--accent);
+    box-shadow: 3px 3px 0 var(--accent-secondary);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -214,10 +182,10 @@
   }
 
   .music-toggle:hover {
-    background: #ffff00;
-    color: #000;
+    background: var(--accent);
+    color: var(--text-on-accent);
     transform: translate(-3px, -3px);
-    box-shadow: 6px 6px 0 #ff00ff;
+    box-shadow: 6px 6px 0 var(--accent-secondary);
   }
 
   .music-toggle svg {
@@ -233,7 +201,7 @@
   .menu-toggle {
     display: none;
     background: none;
-    border: 2px solid #00ffff;
+    border: 2px solid var(--accent);
     cursor: pointer;
     padding: 0.75rem;
     transition: all 0.3s ease;
@@ -248,7 +216,7 @@
     display: block;
     width: 24px;
     height: 3px;
-    background: #00ffff;
+    background: var(--accent);
     position: relative;
     transition: all 0.3s ease;
   }
@@ -259,18 +227,18 @@
     position: absolute;
     width: 24px;
     height: 3px;
-    background: #00ffff;
+    background: var(--accent);
     transition: all 0.3s ease;
   }
 
   .menu-toggle span::before {
     top: -8px;
-    background: #ff00ff;
+    background: var(--accent-secondary);
   }
 
   .menu-toggle span::after {
     top: 8px;
-    background: #ffff00;
+    background: var(--accent);
   }
 
   .menu-toggle span.open {
@@ -280,13 +248,13 @@
   .menu-toggle span.open::before {
     transform: rotate(45deg);
     top: 0;
-    background: #00ffff;
+    background: var(--accent);
   }
 
   .menu-toggle span.open::after {
     transform: rotate(-45deg);
     top: 0;
-    background: #00ffff;
+    background: var(--accent);
   }
 
   @media (max-width: 768px) {
@@ -308,7 +276,7 @@
       pointer-events: none;
       transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
       border-bottom: 3px solid;
-      border-image: linear-gradient(90deg, #ff00ff, #00ffff, #ffff00) 1;
+      border-image: linear-gradient(90deg, var(--accent-secondary), var(--accent), var(--accent)) 1;
     }
 
     ul.open {
@@ -324,7 +292,7 @@
     }
 
     li a:hover {
-      border-left-color: #00ffff;
+      border-left-color: var(--accent);
       background: rgba(0, 255, 255, 0.1);
     }
 

@@ -116,25 +116,27 @@
   }
 
   .contact-intro {
-    font-size: 1.15rem;
-    color: #a1a1aa;
+    font-size: var(--text-body-size);
+    color: var(--text-secondary);
     margin-bottom: 2.5rem;
     padding: 1.5rem;
     border-left: 4px solid;
-    border-image: linear-gradient(to bottom, #ff00ff, #00ffff) 1;
+    border-image: linear-gradient(to bottom, var(--accent-secondary), var(--accent)) 1;
     text-align: left;
     background: rgba(10, 10, 20, 0.5);
+
+    line-height: var(--body-leading);
   }
 
   .goals-section {
     background: rgba(10, 10, 20, 0.9);
-    border: 3px solid #ffff00;
+    border: 3px solid var(--accent);
     border-radius: 0;
     padding: 2rem;
     margin-bottom: 2.5rem;
     text-align: left;
     position: relative;
-    box-shadow: 6px 6px 0 #ff00ff;
+    box-shadow: 6px 6px 0 var(--accent-secondary);
   }
 
   .goals-section::before {
@@ -142,21 +144,21 @@
     position: absolute;
     top: -15px;
     left: 20px;
-    background: linear-gradient(135deg, #ff00ff, #00ffff);
-    color: #000;
+    background: linear-gradient(135deg, var(--accent-secondary), var(--accent));
+    color: var(--text-on-accent);
     padding: 0.25rem 1rem;
-    font-weight: 900;
+    font-weight: 700;
     font-size: 0.9rem;
-    letter-spacing: 2px;
+    letter-spacing: 0.02em;
   }
 
   .goals-section h3 {
-    color: #ffff00;
-    font-size: 1.3rem;
+    color: var(--text-primary);
+    font-size: var(--text-card-title-size);
     margin-bottom: 1.25rem;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+    letter-spacing: -0.02em;
+
+    font-weight: 600;
   }
 
   .goals-section ul {
@@ -168,14 +170,18 @@
     position: relative;
     padding-left: 2rem;
     margin-bottom: 1rem;
-    color: #fff;
-    font-weight: 500;
+    color: var(--text-secondary);
+    font-weight: 400;
     transition: all 0.3s ease;
+
+    font-size: var(--text-body-size);
+
+    line-height: var(--body-leading);
   }
 
   .goals-section li:hover {
     transform: translateX(10px);
-    color: #00ffff;
+    color: var(--accent);
   }
 
   .goals-section li::before {
@@ -185,7 +191,7 @@
     top: 5px;
     width: 12px;
     height: 12px;
-    background: #00ffff;
+    background: var(--accent);
     clip-path: polygon(0 50%, 100% 0, 100% 100%);
   }
 
@@ -203,24 +209,23 @@
     gap: 0.75rem;
     padding: 0.85rem 1.5rem;
     background: rgba(10, 10, 20, 0.9);
-    border: 3px solid #00ffff;
+    border: 3px solid var(--accent);
     border-radius: 0;
-    color: #fff;
+    color: var(--text-primary);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.01em;
     font-size: 0.85rem;
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
-    box-shadow: 4px 4px 0 #ff00ff;
+    box-shadow: 4px 4px 0 var(--accent-secondary);
   }
 
   .social-link:hover {
-    background: #00ffff;
-    color: #000;
+    background: var(--accent);
+    color: var(--text-on-accent);
     transform: translate(-4px, -4px);
-    box-shadow: 8px 8px 0 #ff00ff;
-    border-color: #00ffff;
+    box-shadow: 8px 8px 0 var(--accent-secondary);
+    border-color: var(--accent);
   }
 
   .social-link svg {
@@ -238,19 +243,18 @@
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    color: #fff;
+    color: var(--text-primary);
     font-size: 1rem;
     font-weight: 600;
     padding: 1rem 2rem;
     background: linear-gradient(135deg, rgba(255, 0, 255, 0.2), rgba(0, 255, 255, 0.2));
     border: 2px solid;
-    border-image: linear-gradient(135deg, #ff00ff, #00ffff) 1;
-    text-transform: uppercase;
-    letter-spacing: 2px;
+    border-image: linear-gradient(135deg, var(--accent-secondary), var(--accent)) 1;
+    letter-spacing: 0.02em;
   }
 
   .location svg {
-    color: #ffff00;
+    color: var(--accent);
     filter: drop-shadow(0 0 5px rgba(255, 255, 0, 0.5));
     animation: location-pulse 2s ease-in-out infinite;
   }

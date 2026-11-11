@@ -1,3 +1,4 @@
+import { buildSystemPrompt } from "./minervaContext.js";
 import * as ort from "onnxruntime-web/webgpu";
 import { AutoTokenizer } from "@huggingface/transformers";
 
@@ -12,7 +13,6 @@ const HEAD_DIM = 64;
 let tokenizer = null;
 let session = null;
 let usingWebGPU = false;
-let isModelLoaded = false;
 
 async function unloadModel() {
   if (session) {
@@ -24,7 +24,6 @@ async function unloadModel() {
     session = null;
   }
   tokenizer = null;
-  isModelLoaded = false;
 
   // Force garbage collection hint
   if (typeof gc === 'function') {
@@ -50,25 +49,10 @@ async function checkWebGPU() {
   }
 }
 
-function isSafari() {
-  const ua = navigator.userAgent;
-  return ua.includes('Safari') && !ua.includes('Chrome') && !ua.includes('Chromium');
-}
-
 async function loadModel(progressCallback) {
-  // Check WebGPU availability
-  const hasWebGPU = await checkWebGPU();
-  const useSafariBrowser = isSafari();
-
-  // Safari: use WASM (CPU) as WebGPU support is limited
-  if (useSafariBrowser) {
-    usingWebGPU = false;
-    self.postMessage({ type: "status", status: "Safari detected, using optimized CPU mode..." });
-  } else {
-    usingWebGPU = hasWebGPU;
-    if (!hasWebGPU) {
-      self.postMessage({ type: "status", status: "WebGPU not available, using CPU (slower)..." });
-    }
+  usingWebGPU = await checkWebGPU();
+  if (!usingWebGPU) {
+    self.postMessage({ type: "status", status: "WebGPU not available, using CPU (slower)..." });
   }
 
   // Load tokenizer
@@ -77,18 +61,12 @@ async function loadModel(progressCallback) {
     progress_callback: progressCallback,
   });
 
-  // Use q4 model for Safari, q8 for other browsers
-  const useSafari = isSafari();
-  const modelVariant = useSafari ? 'q4' : 'q8';
+  const modelVariant = 'q8';
   const onnxPath = `${MODEL_BASE}/onnx/model_${modelVariant}.onnx`;
   const dataFiles = [
     { name: `model_${modelVariant}.onnx_data`, url: `${MODEL_BASE}/onnx/model_${modelVariant}.onnx_data` }
   ];
   const CACHE_NAME = `minerva-model-cache-${modelVariant}-v1`;
-
-  if (useSafari) {
-    self.postMessage({ type: "status", status: "Safari detected, using optimized model..." });
-  }
 
   try {
     const cache = await caches.open(CACHE_NAME);
@@ -166,10 +144,6 @@ async function loadModel(progressCallback) {
     throw new Error(`Failed to create ONNX session: ${e.message || e}`);
   }
 
-  // Warm up
-  self.postMessage({ type: "status", status: "Warming up neural network..." });
-
-  isModelLoaded = true;
   console.log("Model loaded. Using WebGPU:", usingWebGPU);
 }
 
@@ -269,90 +243,7 @@ async function generate(messages, pageContext = null) {
     throw new Error("Model not loaded");
   }
 
-  // Build comprehensive context from page content
-  let contextParts = [];
-
-  if (pageContext) {
-    // About section
-    if (pageContext.about) {
-      contextParts.push(`ABOUT KEVIN: ${pageContext.about}`);
-    }
-
-    // Highlights
-    if (pageContext.highlights?.length > 0) {
-      contextParts.push(`KEY STATS: ${pageContext.highlights.join(', ')}`);
-    }
-
-    // Work experience
-    if (pageContext.experiences?.length > 0) {
-      const expText = pageContext.experiences.map(e => {
-        let exp = `${e.title} at ${e.company} (${e.period})`;
-        if (e.responsibilities?.length > 0) {
-          exp += `: ${e.responsibilities.slice(0, 3).join('; ')}`;
-        }
-        return exp;
-      }).join(' | ');
-      contextParts.push(`EXPERIENCE: ${expText}`);
-    }
-
-    // Projects
-    if (pageContext.projects?.length > 0) {
-      const projText = pageContext.projects.map(p => {
-        let proj = p.title;
-        if (p.description) proj += ` - ${p.description}`;
-        if (p.stars) proj += ` (${p.stars})`;
-        if (p.tags?.length > 0) proj += ` [${p.tags.join(', ')}]`;
-        return proj;
-      }).join(' | ');
-      contextParts.push(`PROJECTS: ${projText}`);
-    }
-
-    // Skills by category
-    if (pageContext.skillCategories?.length > 0) {
-      const skillsText = pageContext.skillCategories.map(c =>
-        `${c.category}: ${c.skills.join(', ')}`
-      ).join(' | ');
-      contextParts.push(`SKILLS: ${skillsText}`);
-    }
-
-    // Achievements
-    if (pageContext.achievements?.length > 0) {
-      const achText = pageContext.achievements.map(a => a.title).join(', ');
-      contextParts.push(`GITHUB ACHIEVEMENTS: ${achText}`);
-    }
-
-    // Social links
-    if (pageContext.socialLinks?.length > 0) {
-      const linksText = pageContext.socialLinks.map(l => `${l.name}: ${l.url}`).join(', ');
-      contextParts.push(`CONTACT: ${linksText}`);
-    }
-
-    // Goals
-    if (pageContext.goals?.length > 0) {
-      contextParts.push(`2026 GOALS: ${pageContext.goals.join('; ')}`);
-    }
-
-    // Location
-    if (pageContext.location) {
-      contextParts.push(`LOCATION: ${pageContext.location}`);
-    }
-  }
-
-  // Fallback if no context extracted
-  if (contextParts.length === 0) {
-    contextParts.push("Kevin is a Senior Software Engineer specializing in AI/ML, Python, JavaScript, React, and Svelte. GitHub: github.com/kevinrvaz, LinkedIn: linkedin.com/in/kevin-rohan-vaz");
-  }
-
-  const contextInfo = contextParts.join('\n\n');
-
-  const systemPrompt = {
-    role: "system",
-    content: `You are Minerva, a wise mechanical barn owl assistant on Kevin Rohan Vaz's portfolio website. You have detailed knowledge about Kevin from his portfolio:
-
-${contextInfo}
-
-Answer questions helpfully using this information. Be concise but informative. Occasionally say "Hoo!" to stay in character. If asked about something not in the context, politely say you only know about what's on Kevin's portfolio.`
-  };
+  const systemPrompt = buildSystemPrompt(pageContext);
 
   const chatMessages = [systemPrompt, ...messages];
 
@@ -560,17 +451,11 @@ self.addEventListener("message", async (event) => {
   const { type, messages } = event.data;
 
   switch (type) {
-    case "check":
-      const supported = await checkWebGPU();
-      self.postMessage({ type: "check", supported });
-      break;
-
     case "load":
       try {
         await loadModel((progress) => {
           self.postMessage({ type: "progress", progress });
         });
-        // Send the actual usingWebGPU value (false for Safari/CPU, true for WebGPU)
         self.postMessage({ type: "loaded", webgpu: usingWebGPU });
       } catch (error) {
         console.error("Load error:", error);
@@ -596,11 +481,5 @@ self.addEventListener("message", async (event) => {
     case "unload":
       await unloadModel();
       break;
-
-    case "status_check":
-      self.postMessage({ type: "status_check", loaded: isModelLoaded });
-      break;
   }
 });
-
-self.postMessage({ type: "ready" });

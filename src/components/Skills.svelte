@@ -68,12 +68,12 @@
 
   .skill-category {
     background: rgba(10, 10, 20, 0.9);
-    border: 3px solid #00ffff;
+    border: 3px solid var(--accent);
     border-radius: 0;
     padding: 1.5rem;
     transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.4s ease;
     position: relative;
-    box-shadow: 6px 6px 0 #ff00ff;
+    box-shadow: 6px 6px 0 var(--accent-secondary);
     transform-style: preserve-3d;
     animation: card-float 6s ease-in-out infinite;
     animation-delay: calc(var(--i, 0) * 0.5s);
@@ -82,11 +82,11 @@
   }
 
   .skill-category:hover {
-    border-color: #ffff00;
+    border-color: var(--accent);
     animation-play-state: paused;
     transform: translate(-8px, -8px) rotateX(5deg) rotateY(-5deg);
     box-shadow:
-      16px 16px 0 #ff00ff,
+      16px 16px 0 var(--accent-secondary),
       0 0 30px rgba(255, 0, 255, 0.3);
   }
 
@@ -108,12 +108,11 @@
   }
 
   .skill-category h3 {
-    font-size: 1.2rem;
-    color: #fff;
+    font-size: var(--text-card-title-size);
+    color: var(--text-primary);
     margin-bottom: 1.25rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 2px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     position: relative;
     display: inline-block;
   }
@@ -125,7 +124,7 @@
     left: 0;
     width: 100%;
     height: 3px;
-    background: linear-gradient(90deg, #ff00ff, #00ffff);
+    background: linear-gradient(90deg, var(--accent-secondary), var(--accent));
   }
 
   .skill-list {
@@ -135,22 +134,22 @@
   }
 
   .skill {
-    background: transparent;
-    color: #fff;
+    background: var(--surface-raised);
+    color: var(--accent);
     padding: 0.5rem 1rem;
-    border-radius: 0;
-    font-size: 0.9rem;
-    font-weight: 600;
-    border: 2px solid #00ffff;
+    border-radius: 4px;
+    font-size: var(--text-small-size);
+    font-weight: 500;
+    border: 1px solid var(--border-muted);
   }
 
   .achievements-title {
-    font-size: 1.8rem;
-    color: #fff;
+    font-size: var(--text-subheading-size);
+    color: var(--text-primary);
     margin-bottom: 2rem;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    text-shadow: 3px 3px 0 #ff00ff;
+    letter-spacing: -0.02em;
+
+    font-weight: 600;
   }
 
   .achievements-grid {
@@ -165,7 +164,7 @@
     gap: 1rem;
     background: rgba(10, 10, 20, 0.8);
     border: 3px solid transparent;
-    border-image: linear-gradient(135deg, #ff00ff, #00ffff) 1;
+    border-image: linear-gradient(135deg, var(--accent-secondary), var(--accent)) 1;
     border-radius: 0;
     padding: 1.25rem;
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -209,16 +208,15 @@
 
   .achievement h4 {
     font-size: 1rem;
-    color: #fff;
+    color: var(--text-primary);
     margin-bottom: 0.25rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    font-weight: 600;
+    letter-spacing: 0;
   }
 
   .achievement p {
     font-size: 0.85rem;
-    color: #a1a1aa;
+    color: var(--text-secondary);
   }
 
   @media (max-width: 600px) {

@@ -7,78 +7,16 @@
   import Skills from './components/Skills.svelte';
   import Contact from './components/Contact.svelte';
   import Nav from './components/Nav.svelte';
-  import CodeSnippets from './components/CodeSnippets.svelte';
-  import CircuitBoard from './components/CircuitBoard.svelte';
   import OwlChatButton from './components/OwlChatButton.svelte';
-  import { createNeuralNetwork } from './lib/neuralNetwork.js';
-  import { createCodeSnippetManager } from './lib/codeSnippets.js';
-  import { createCircuitTileManager } from './lib/circuitTiles.js';
+  import { createStarfield } from './lib/starfield.js';
 
-  let canvas;
-  let canvasOpacity = 0.7;
-  let codeSnippets = [];
-  let circuitTiles = [];
-
-  function handleScroll() {
-    const scrollY = window.scrollY;
-    const heroHeight = window.innerHeight;
-    const fadeStart = heroHeight * 0.3;
-    const fadeEnd = heroHeight * 0.8;
-
-    if (scrollY <= fadeStart) {
-      canvasOpacity = 0.7;
-    } else if (scrollY >= fadeEnd) {
-      canvasOpacity = 0;
-    } else {
-      const progress = (scrollY - fadeStart) / (fadeEnd - fadeStart);
-      canvasOpacity = 0.7 * (1 - progress);
-    }
-  }
-
-  onMount(() => {
-    const network = createNeuralNetwork(canvas);
-    network.start();
-
-    const snippetManager = createCodeSnippetManager((updated) => {
-      codeSnippets = updated;
-    });
-    snippetManager.start();
-
-    const tileManager = createCircuitTileManager((updated) => {
-      circuitTiles = updated;
-    });
-    tileManager.start();
-
-    handleScroll();
-
-    const onResize = () => {
-      network.handleResize();
-      tileManager.regenerate();
-    };
-
-    window.addEventListener('resize', onResize);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('scroll', handleScroll);
-      network.cleanup();
-      snippetManager.stop();
-      tileManager.stop();
-    };
-  });
+  let backgroundCanvas;
+  onMount(() => createStarfield(backgroundCanvas));
 </script>
 
 <Nav />
 
-<!-- Animated Neural Network Background Canvas -->
-<canvas bind:this={canvas} class="neural-canvas" style="opacity: {canvasOpacity}"></canvas>
-
-<!-- Floating Code Snippets -->
-<CodeSnippets snippets={codeSnippets} />
-
-<!-- Circuit Board Background -->
-<CircuitBoard {circuitTiles} />
+<canvas bind:this={backgroundCanvas} class="starfield" aria-hidden="true"></canvas>
 
 <main>
   <Hero />
@@ -93,17 +31,35 @@
 <OwlChatButton />
 
 <style>
-  .neural-canvas {
+  :global(:root) {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'Fira Code', monospace;
+    --text-primary: #e6eef5;
+    --text-secondary: #acbdce;
+    --text-muted: #8fa6b8;
+    --text-on-accent: #09202a;
+    --accent: #78e4f4;
+    --accent-secondary: #d4b0ff;
+    --accent-blue: #91bfff;
+    --surface-raised: #152432;
+    --border-muted: #385367;
+    --text-body-size: 1rem;
+    --text-small-size: 0.8125rem;
+    --text-card-title-size: 1.25rem;
+    --text-subheading-size: 1.5rem;
+    --body-leading: 1.75;
+  }
+  :global(button), :global(input), :global(textarea), :global(select) {
+    font-family: var(--font-sans);
+  }
+
+  .starfield {
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: -2;
-    transition: opacity 0.15s ease-out;
-    mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, black 0%, black 60%, transparent 100%);
+    z-index: 0;
   }
 
   :global(*) {
@@ -117,123 +73,25 @@
   }
 
   :global(body) {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-sans);
     background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
-    color: #e4e4e7;
-    line-height: 1.6;
+    color: var(--text-primary);
+    font-size: var(--text-body-size);
+    line-height: var(--body-leading);
     min-height: 100vh;
     overflow-x: hidden;
   }
 
-  @keyframes -global-glitch {
-    0%, 100% {
-      text-shadow:
-        -2px 0 #ff00ff,
-        2px 0 #00ffff;
-    }
-    25% {
-      text-shadow:
-        2px 0 #ff00ff,
-        -2px 0 #00ffff;
-    }
-    50% {
-      text-shadow:
-        -1px -1px #ff00ff,
-        1px 1px #00ffff;
-    }
-    75% {
-      text-shadow:
-        1px -1px #ff00ff,
-        -1px 1px #00ffff;
-    }
-  }
-
-  @keyframes -global-glitch-skew {
-    0%, 100% { transform: skew(0deg); }
-    20% { transform: skew(-2deg); }
-    40% { transform: skew(2deg); }
-    60% { transform: skew(-1deg); }
-    80% { transform: skew(1deg); }
-  }
-
-  @keyframes -global-comic-pop {
-    0% { transform: scale(1) rotate(0deg); }
-    25% { transform: scale(1.02) rotate(-1deg); }
-    50% { transform: scale(1) rotate(0deg); }
-    75% { transform: scale(1.02) rotate(1deg); }
-    100% { transform: scale(1) rotate(0deg); }
-  }
-
-  @keyframes -global-float-3d {
-    0%, 100% {
-      transform: translateY(0) rotateX(0deg) rotateY(0deg);
-    }
-    25% {
-      transform: translateY(-10px) rotateX(2deg) rotateY(-2deg);
-    }
-    50% {
-      transform: translateY(-5px) rotateX(-1deg) rotateY(1deg);
-    }
-    75% {
-      transform: translateY(-15px) rotateX(1deg) rotateY(-1deg);
-    }
-  }
-
-  @keyframes -global-ink-spread {
-    0% {
-      clip-path: circle(0% at 50% 50%);
-      opacity: 0;
-    }
-    100% {
-      clip-path: circle(100% at 50% 50%);
-      opacity: 1;
-    }
-  }
-
-  :global(.spiderverse-text) {
-    animation: glitch 3s infinite;
-    position: relative;
-  }
-
-  :global(.spiderverse-text::before),
-  :global(.spiderverse-text::after) {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  :global(.spiderverse-text::before) {
-    color: #ff00ff;
-    animation: glitch-skew 2s infinite;
-    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
-    transform: translateX(-2px);
-    opacity: 0.8;
-  }
-
-  :global(.spiderverse-text::after) {
-    color: #00ffff;
-    animation: glitch-skew 2s infinite reverse;
-    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
-    transform: translateX(2px);
-    opacity: 0.8;
-  }
-
   :global(a) {
-    color: #00d4ff;
+    color: var(--accent);
     text-decoration: none;
     transition: all 0.3s ease;
     position: relative;
   }
 
   :global(a:hover) {
-    color: #00ffff;
-    text-shadow:
-      -1px 0 #ff00ff,
-      1px 0 #00ffff,
-      0 0 10px #00ffff;
+    color: var(--text-primary);
+    text-shadow: none;
   }
 
   :global(section) {
@@ -244,32 +102,31 @@
   }
 
   :global(h2) {
-    font-size: 2.5rem;
+    font-family: var(--font-sans);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1.2;
     margin-bottom: 2rem;
-    background: linear-gradient(135deg, #ff00ff, #00ffff, #ffff00);
-    background-size: 200% 200%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: comic-pop 4s ease-in-out infinite;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: 900;
+    padding-bottom: 1rem;
+    color: var(--text-primary);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    animation: none;
     position: relative;
   }
 
   :global(h2::after) {
     content: '';
     position: absolute;
-    bottom: -5px;
+    bottom: 0;
     left: 0;
-    width: 100%;
-    height: 4px;
-    background: linear-gradient(90deg, #ff00ff, #00ffff, #ffff00);
-    transform: skewX(-12deg);
+    width: 64px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
   }
 
   main {
     position: relative;
+    z-index: 1;
   }
 </style>

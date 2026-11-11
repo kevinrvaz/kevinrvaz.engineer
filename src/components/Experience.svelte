@@ -120,7 +120,7 @@
     top: 0;
     bottom: 0;
     width: 4px;
-    background: linear-gradient(to bottom, #ff00ff, #00ffff, #ffff00, transparent);
+    background: linear-gradient(to bottom, var(--accent-secondary), var(--accent), var(--accent), transparent);
     box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
   }
 
@@ -128,11 +128,7 @@
     position: relative;
     margin-bottom: 3rem;
     opacity: 0;
-    animation: slideInComic 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  .timeline-item:nth-child(odd) {
-    animation-name: slideInLeft;
+    animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   .timeline-item:nth-child(even) {
@@ -161,24 +157,13 @@
     }
   }
 
-  @keyframes slideInComic {
-    from {
-      opacity: 0;
-      transform: translateY(30px) scale(0.9);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
   .timeline-marker {
     position: absolute;
     left: -3.5rem;
     top: 0.5rem;
     width: 20px;
     height: 20px;
-    background: linear-gradient(135deg, #ff00ff, #00ffff);
+    background: linear-gradient(135deg, var(--accent-secondary), var(--accent));
     box-shadow:
       0 0 20px rgba(255, 0, 255, 0.8),
       0 0 40px rgba(0, 255, 255, 0.5);
@@ -203,12 +188,12 @@
 
   .timeline-content {
     background: rgba(10, 10, 20, 0.9);
-    border: 3px solid #00ffff;
+    border: 3px solid var(--accent);
     border-radius: 0;
     padding: 1.5rem;
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
-    box-shadow: 6px 6px 0 #ff00ff;
+    box-shadow: 6px 6px 0 var(--accent-secondary);
   }
 
   .timeline-content::before {
@@ -223,9 +208,9 @@
   }
 
   .timeline-content:hover {
-    border-color: #ffff00;
+    border-color: var(--accent);
     transform: translate(-4px, -4px);
-    box-shadow: 10px 10px 0 #ff00ff;
+    box-shadow: 10px 10px 0 var(--accent-secondary);
   }
 
   .timeline-header {
@@ -238,19 +223,20 @@
   }
 
   h3 {
-    font-size: 1.4rem;
-    color: #fff;
+    font-size: var(--text-card-title-size);
+    color: var(--text-primary);
     margin-bottom: 0.25rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    text-shadow: 2px 2px 0 #ff00ff;
+    letter-spacing: -0.02em;
+
+    font-weight: 600;
+
+    line-height: 1.35;
   }
 
   .company {
-    color: #00ffff;
-    font-weight: 700;
-    font-size: 1.1rem;
-    text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: var(--text-body-size);
   }
 
   .meta {
@@ -259,17 +245,21 @@
 
   .period {
     display: inline-block;
-    background: linear-gradient(135deg, #ff00ff, #00ffff);
-    color: #000;
+    background: var(--surface-raised);
+    color: var(--text-secondary);
     padding: 0.25rem 0.75rem;
-    font-family: 'Fira Code', monospace;
-    font-size: 0.8rem;
-    font-weight: bold;
+    font-family: var(--font-sans);
+    font-size: var(--text-small-size);
+    font-weight: 500;
     margin-bottom: 0.25rem;
+
+    border: 1px solid var(--border-muted);
+
+    border-radius: 4px;
   }
 
   .location {
-    color: #a1a1aa;
+    color: var(--text-secondary);
     font-size: 0.85rem;
     display: block;
   }
@@ -284,12 +274,16 @@
     position: relative;
     padding-left: 1.5rem;
     margin-bottom: 0.75rem;
-    color: #a1a1aa;
+    color: var(--text-secondary);
     transition: all 0.3s ease;
+
+    font-size: var(--text-body-size);
+
+    line-height: var(--body-leading);
   }
 
   li:hover {
-    color: #fff;
+    color: var(--text-primary);
     transform: translateX(5px);
   }
 
@@ -300,7 +294,7 @@
     top: 8px;
     width: 8px;
     height: 8px;
-    background: #ffff00;
+    background: var(--accent);
     clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
   }
 

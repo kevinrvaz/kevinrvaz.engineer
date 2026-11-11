@@ -53,8 +53,8 @@
     position: relative;
     padding: 2rem;
     background: rgba(10, 10, 20, 0.8);
-    border: 3px solid #00ffff;
-    box-shadow: 8px 8px 0 #ff00ff;
+    border: 3px solid var(--accent);
+    box-shadow: 8px 8px 0 var(--accent-secondary);
   }
 
   .about-text::before {
@@ -62,35 +62,26 @@
     position: absolute;
     top: -15px;
     left: 20px;
-    background: #ffff00;
-    color: #000;
+    background: var(--accent);
+    color: var(--text-on-accent);
     padding: 0.25rem 1rem;
-    font-weight: 900;
+    font-weight: 700;
     font-size: 0.8rem;
-    letter-spacing: 2px;
+    letter-spacing: 0.02em;
   }
 
   .about-text p {
     margin-bottom: 1.25rem;
-    color: #a1a1aa;
-    font-size: 1.05rem;
-    line-height: 1.8;
+    color: var(--text-secondary);
+    font-size: var(--text-body-size);
+    line-height: var(--body-leading);
     position: relative;
   }
 
-  .about-text p:first-child::first-letter {
-    font-size: 3rem;
-    font-weight: 900;
-    float: left;
-    margin-right: 0.5rem;
-    line-height: 1;
-    color: #ff00ff;
-    text-shadow: 2px 2px 0 #00ffff;
-  }
-
   .about-text strong {
-    color: #00ffff;
-    text-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+    color: var(--text-primary);
+
+    font-weight: 600;
   }
 
   .about-highlights {
@@ -110,19 +101,19 @@
     overflow: hidden;
   }
 
-  .highlight-card:nth-child(1) {
-    border-color: #ff00ff;
-    box-shadow: 5px 5px 0 #00ffff;
+  .highlight-card:nth-of-type(1) {
+    border-color: var(--accent-secondary);
+    box-shadow: 5px 5px 0 var(--accent);
   }
 
-  .highlight-card:nth-child(2) {
-    border-color: #00ffff;
-    box-shadow: 5px 5px 0 #ffff00;
+  .highlight-card:nth-of-type(2) {
+    border-color: var(--accent);
+    box-shadow: 5px 5px 0 var(--accent);
   }
 
-  .highlight-card:nth-child(3) {
-    border-color: #ffff00;
-    box-shadow: 5px 5px 0 #ff00ff;
+  .highlight-card:nth-of-type(3) {
+    border-color: var(--accent);
+    box-shadow: 5px 5px 0 var(--accent-secondary);
   }
 
   .highlight-card::before {
@@ -144,58 +135,27 @@
     transform: translate(-5px, -5px) scale(1.05);
   }
 
-  .highlight-card:nth-child(1):hover {
-    box-shadow: 10px 10px 0 #00ffff;
+  .highlight-card:nth-of-type(1):hover,
+  .highlight-card:nth-of-type(2):hover {
+    box-shadow: 10px 10px 0 var(--accent);
   }
 
-  .highlight-card:nth-child(2):hover {
-    box-shadow: 10px 10px 0 #ffff00;
-  }
-
-  .highlight-card:nth-child(3):hover {
-    box-shadow: 10px 10px 0 #ff00ff;
+  .highlight-card:nth-of-type(3):hover {
+    box-shadow: 10px 10px 0 var(--accent-secondary);
   }
 
   .number {
     display: block;
     font-size: 3rem;
-    font-weight: 900;
-    color: #fff;
-    text-shadow:
-      -2px -2px 0 #ff00ff,
-      2px 2px 0 #00ffff;
-    animation: number-glitch 5s infinite;
-  }
-
-  @keyframes number-glitch {
-    0%, 100% {
-      text-shadow:
-        -2px -2px 0 #ff00ff,
-        2px 2px 0 #00ffff;
-    }
-    25% {
-      text-shadow:
-        2px -2px 0 #ff00ff,
-        -2px 2px 0 #00ffff;
-    }
-    50% {
-      text-shadow:
-        -2px 2px 0 #ff00ff,
-        2px -2px 0 #00ffff;
-    }
-    75% {
-      text-shadow:
-        2px 2px 0 #ff00ff,
-        -2px -2px 0 #00ffff;
-    }
+    font-weight: 700;
+    color: var(--accent);
   }
 
   .label {
-    color: #fff;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: 700;
+    color: var(--text-secondary);
+    font-size: var(--text-small-size);
+    letter-spacing: 0.02em;
+    font-weight: 500;
     margin-top: 0.5rem;
     display: block;
   }
@@ -216,8 +176,5 @@
       min-width: 140px;
     }
 
-    .about-text p:first-child::first-letter {
-      font-size: 2rem;
-    }
   }
 </style>

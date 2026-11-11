@@ -11,7 +11,6 @@
     "deploy": "gh-pages -d dist"
   },
   "devDependencies": {
-    "@sveltejs/adapter-static": "^3.0.10",
     "@sveltejs/vite-plugin-svelte": "^3.0.0",
     "gh-pages": "^6.3.0",
     "svelte": "^4.2.0",
@@ -19,6 +18,10 @@
   },
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",
-    "onnxruntime-web": "^1.24.2"
+    "dompurify": "^3.4.17",
+    "marked": "^18.2.0",
+    "onnxruntime-web": "^1.24.2",
+    "three": "^0.187.0",
+    "urdf-loader": "^0.13.1"
   }
 }

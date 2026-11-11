@@ -16,21 +16,19 @@ npm run deploy   # Build and deploy to GitHub Pages
 This is a Svelte 4 portfolio website built with Vite, deployed to GitHub Pages.
 
 ### Component Structure
-- `src/App.svelte` - Main app shell, initializes background animations, manages scroll-based canvas opacity
-- `src/components/` - Page sections (Hero, About, Experience, Projects, Skills, Contact, Nav) and visual components (CodeSnippets, CircuitBoard, OwlChatButton)
+- `src/App.svelte` - Main app shell, mounts the page sections and background starfield
+- `src/components/` - Page sections (Hero, About, Experience, Projects, Skills, Contact, Nav) and visual components (RobotWorkbench, OwlChatButton)
 
 ### Visual Effects System
-Three layered background animations managed from App.svelte:
-- **Neural Network** (`src/lib/neuralNetwork.js`) - Canvas-based animated nodes with connections and glitch effects
-- **Code Snippets** (`src/lib/codeSnippets.js`) - Floating code snippet overlays
-- **Circuit Board** (`src/lib/circuitTiles.js`) - Tiled circuit pattern background
-
-All effect managers follow the pattern: `createXManager(callback)` returning `{start(), stop(), handleResize?()}`.
+- **Starfield** (`src/lib/starfield.js`) - Sparse stars, cached blue-violet nebula wisps, gentle pointer parallax, and reduced-motion support. App mounts it and calls its returned cleanup function on unmount.
+- **Robotics Workbench** (`src/lib/robotWorkbench.js`) - Interactive Three.js scene managed by RobotWorkbench, with local URDF assets. Exposes select, pause, reset, and dispose methods.
+- The headline glitch lives in Hero; the page background has no glitch or code overlays.
 
 ### AI Chatbot (Minerva)
 - **Component**: `src/components/OwlChatButton.svelte` - Animated owl character with chat interface, speech recognition, and text-to-speech
 - **Worker**: `src/lib/minervaWorker.js` - Web Worker running LiquidAI's LFM2.5-1.2B-Thinking model via ONNX runtime
-- Uses WebGPU when available, falls back to WASM/CPU (q4 quantization for Safari, q8 for others)
+- Chrome uses the built-in Prompt API through `src/lib/minervaChrome.js`; other supported desktop browsers download the q8 model, using WebGPU or WASM/CPU. Safari/iOS are excluded from model downloads.
+- Shared portfolio context lives in `src/lib/minervaContext.js`; assistant replies use sanitized Markdown.
 - Model weights are cached in browser's Cache API after first download
 
 ### Vite Configuration
