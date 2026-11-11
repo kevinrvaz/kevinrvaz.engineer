@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
 
   import { workbenchItems as items } from '../lib/workbenchContent.js';
+  export let onReady = () => {};
 
   let canvas;
   let engine;
@@ -9,6 +10,7 @@
   let status = 'loading';
   let paused = false;
   $: active = items.find(item => item.id === selected) || items[0];
+  $: if (status !== 'loading') onReady();
 
   function select(id) {
     selected = id;

@@ -109,13 +109,14 @@ export function createRobotWorkbench(canvas, { onSelect, onStatus }) {
     ring.castShadow = true;
     scene.add(ring);
   }
+  const textureTasks = [];
+  function loadSceneTexture(url) {
+    let settle;
+    textureTasks.push(new Promise(resolve => { settle = resolve; }));
+    return new THREE.TextureLoader().load(url, () => { render(); settle(); }, undefined, () => settle());
+  }
   // User-supplied Milky Way photo, framed to exclude the buildings and horizon.
-  const nightSky = new THREE.TextureLoader().load(
-    `${import.meta.env.BASE_URL}milky-way.png`,
-    () => render(),
-    undefined,
-    error => console.warn('Milky Way backdrop unavailable:', error)
-  );
+  const nightSky = loadSceneTexture(`${import.meta.env.BASE_URL}milky-way.png`);
   nightSky.colorSpace = THREE.SRGBColorSpace;
   nightSky.repeat.set(1, 0.78);
   nightSky.offset.set(0, 0.22);
@@ -627,9 +628,7 @@ export function createRobotWorkbench(canvas, { onSelect, onStatus }) {
   handle.castShadow = true;
   mug.add(handle);
   cylinder(mug, 0.152, 0.006, [0, 0.345, 0], material(0x362015, 0.05, 0.25));
-  const pythonLogo = new THREE.TextureLoader().load(
-    `${import.meta.env.BASE_URL}python-logo.svg`, () => render()
-  );
+  const pythonLogo = loadSceneTexture(`${import.meta.env.BASE_URL}python-logo.svg`);
   pythonLogo.colorSpace = THREE.SRGBColorSpace;
   pythonLogo.anisotropy = renderer.capabilities.getMaxAnisotropy();
   textures.push(pythonLogo);
@@ -858,7 +857,8 @@ export function createRobotWorkbench(canvas, { onSelect, onStatus }) {
           .sub(reachyHead.parent.worldToLocal(worldPosition));
       }
     }),
-  ]).then(results => {
+  ]).then(async results => {
+    await Promise.all(textureTasks);
     if (disposed) return;
     onStatus(results.every(result => result.status === 'fulfilled') ? 'ready' : results.every(result => result.status === 'rejected') ? 'unavailable' : 'partial');
     select(selected);

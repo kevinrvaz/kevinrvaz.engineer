@@ -6,12 +6,138 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Kevin Rohan Vaz - Senior Software Engineer at PactFlow (SmartBear) | AI, Robotics & Electronics" />
     <title>Kevin Rohan Vaz | Software, AI & Robotics</title>
+    <style>
+      html { background: #0a101b; }
+      body { margin: 0; }
+      body.site-loading { overflow: hidden; }
+      #app[data-loading] { opacity: 0; }
+      #site-loader { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 24px; box-sizing: border-box; color: #e6eef5; background: radial-gradient(ellipse at 50% 40%, #192b3b, #0a101b 70%); font-family: Inter, system-ui, sans-serif; text-align: center; transition: opacity 250ms ease; }
+      #site-loader.leaving { opacity: 0; pointer-events: none; }
+      .loader-panel { width: min(100%, 380px); }
+      .loader-eyebrow { margin: 0 0 8px; color: #8fa6b8; font: 10px monospace; letter-spacing: 2.5px; }
+      .loader-circuit { display: block; width: 100%; height: auto; margin: 0 auto 24px; overflow: visible; }
+      .loader-traces { fill: none; stroke: #2d4a5c; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .loader-signals { fill: none; stroke: #78e4f4; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 5 95; animation: loader-signal 2.8s linear infinite; }
+      .loader-signals.secondary { stroke: #d4b0ff; animation-delay: -1.4s; }
+      .loader-chip { fill: #152432; stroke: #78e4f4; stroke-opacity: .6; }
+      .loader-led { fill: #78e4f4; animation: loader-led 2.8s ease-in-out infinite; }
+      .loader-led.secondary { fill: #d4b0ff; animation-delay: -1.4s; }
+      .loader-circuit text { font-family: monospace; }
+      .loader-name { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+      #loader-status { margin: 0; color: #acbdce; font-size: 13px; }
+      .loader-track { width: 180px; height: 3px; overflow: hidden; margin: 24px auto; background: #243746; border-radius: 2px; }
+      .loader-track::after { content: ''; display: block; width: 45%; height: 100%; background: linear-gradient(90deg, #78e4f4, #d4b0ff); animation: loader-scan 1.4s ease-in-out infinite alternate; }
+      #loader-continue { padding: 8px 12px; border: 1px solid #385367; border-radius: 6px; background: transparent; color: #acbdce; font: inherit; font-size: 12px; cursor: pointer; }
+      #loader-continue:hover { border-color: #78e4f4; color: #e6eef5; }
+      #loader-continue:focus-visible { outline: 2px solid #78e4f4; outline-offset: 4px; }
+      @keyframes loader-scan { from { transform: translateX(-100%); } to { transform: translateX(225%); } }
+      @keyframes loader-signal { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+      @keyframes loader-led { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { #site-loader { transition: none; } .loader-track::after { animation: none; width: 100%; } .loader-signals, .loader-led { animation: none; } }
+      @media (max-height: 560px) { .loader-circuit { width: 230px; margin-bottom: 12px; } .loader-track { margin: 16px auto; } }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
   </head>
-  <body>
-    <div id="app"></div>
+  <body class="site-loading">
+    <div id="site-loader" aria-label="Loading portfolio">
+      <div class="loader-panel">
+        <p class="loader-eyebrow" aria-hidden="true">KRV / SYSTEM STARTUP</p>
+        <svg class="loader-circuit" viewBox="0 0 380 240" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="loader-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <circle cx="10" cy="10" r=".7" fill="#385367" opacity=".55" />
+            </pattern>
+            <radialGradient id="loader-chip-glow">
+              <stop stop-color="#78e4f4" stop-opacity=".1" />
+              <stop offset="1" stop-color="#78e4f4" stop-opacity="0" />
+            </radialGradient>
+            <g id="loader-routes-a">
+              <path pathLength="100" d="M30 60H85L115 90H140" />
+              <path pathLength="100" d="M30 180H85L115 150H140" />
+              <path pathLength="100" d="M175 170V195L155 215H110" />
+              <path pathLength="100" d="M240 110H290L320 80H350" />
+            </g>
+            <g id="loader-routes-b">
+              <path pathLength="100" d="M30 120H140" />
+              <path pathLength="100" d="M175 70V45L155 25H110" />
+              <path pathLength="100" d="M205 70V45L225 25H270" />
+              <path pathLength="100" d="M240 140H285L325 180H350" />
+            </g>
+          </defs>
+          <rect x="10" y="10" width="360" height="220" rx="14" fill="url(#loader-grid)" />
+          <ellipse cx="190" cy="120" rx="150" ry="110" fill="url(#loader-chip-glow)" />
+          <path d="M10 40V10H40M340 10H370V40M370 200V230H340M40 230H10V200" fill="none" stroke="#385367" />
+          <g class="loader-traces"><use href="#loader-routes-a" /><use href="#loader-routes-b" /></g>
+          <use class="loader-signals" href="#loader-routes-a" />
+          <use class="loader-signals secondary" href="#loader-routes-b" />
+          <g fill="#0d1925" stroke="#527387" stroke-width="1.5">
+            <circle cx="30" cy="60" r="4" /><circle cx="30" cy="120" r="4" /><circle cx="30" cy="180" r="4" />
+            <circle cx="110" cy="25" r="4" /><circle cx="270" cy="25" r="4" /><circle cx="110" cy="215" r="4" />
+            <circle cx="350" cy="80" r="4" /><circle cx="350" cy="180" r="4" />
+          </g>
+          <path d="M155 70V60M165 70V60M175 70V60M185 70V60M195 70V60M205 70V60M215 70V60M225 70V60M155 170V180M165 170V180M175 170V180M185 170V180M195 170V180M205 170V180M215 170V180M225 170V180M140 85H130M140 95H130M140 105H130M140 115H130M140 125H130M140 135H130M140 145H130M140 155H130M240 85H250M240 95H250M240 105H250M240 115H250M240 125H250M240 135H250M240 145H250M240 155H250" stroke="#708a9c" stroke-width="3" />
+          <rect class="loader-chip" x="140" y="70" width="100" height="100" rx="8" />
+          <rect x="149" y="79" width="82" height="82" rx="3" fill="#0e1b28" stroke="#2d4a5c" />
+          <circle cx="156" cy="86" r="2" fill="#8fa6b8" />
+          <text x="190" y="123" text-anchor="middle" fill="#e6eef5" font-size="27" font-weight="700" letter-spacing="-1">KRV</text>
+          <text x="190" y="143" text-anchor="middle" fill="#78e4f4" font-size="7" letter-spacing="2">CORE / 01</text>
+          <circle class="loader-led" cx="288" cy="204" r="3" />
+          <circle class="loader-led secondary" cx="302" cy="204" r="3" />
+          <g fill="#8fa6b8" font-size="8" letter-spacing="1">
+            <text x="28" y="48">I/O</text><text x="319" y="67">TX</text>
+            <text x="28" y="204">SOFTWARE · AI · ROBOTICS</text>
+          </g>
+        </svg>
+        <p class="loader-name">Kevin Rohan Vaz</p>
+        <p id="loader-status" role="status">Preparing the workbench…</p>
+        <div class="loader-track" aria-hidden="true"></div>
+        <button id="loader-continue" type="button" hidden>Enter site</button>
+        <noscript><p>This portfolio needs JavaScript. Please enable it and reload.</p></noscript>
+      </div>
+    </div>
+    <div id="app" data-loading inert aria-hidden="true" tabindex="-1"></div>
+    <script>
+      // Inline so the loading screen works before the application bundle arrives.
+      (() => {
+        const app = document.getElementById('app');
+        const loader = document.getElementById('site-loader');
+        const button = document.getElementById('loader-continue');
+        let finished = false;
+        const reveal = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timeout);
+          document.removeEventListener('portfolio:ready', reveal);
+          document.removeEventListener('portfolio:mounted', mounted);
+          const moveFocus = loader.contains(document.activeElement);
+          app.removeAttribute('data-loading');
+          app.removeAttribute('inert');
+          app.removeAttribute('aria-hidden');
+          document.body.classList.remove('site-loading');
+          loader.classList.add('leaving');
+          loader.setAttribute('aria-hidden', 'true');
+          if (moveFocus) app.focus({ preventScroll: true });
+          setTimeout(() => loader.remove(), 250);
+        };
+        const mounted = () => {
+          button.hidden = false;
+          button.textContent = 'Enter site';
+        };
+        button.addEventListener('click', () => app.childElementCount ? reveal() : location.reload());
+        document.addEventListener('portfolio:mounted', mounted, { once: true });
+        document.addEventListener('portfolio:ready', reveal, { once: true });
+        const timeout = setTimeout(() => {
+          if (app.childElementCount) reveal();
+          else {
+            document.getElementById('loader-status').textContent = 'The site couldn’t load. Please try again.';
+            button.textContent = 'Retry';
+            button.hidden = false;
+          }
+        }, 15000);
+      })();
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

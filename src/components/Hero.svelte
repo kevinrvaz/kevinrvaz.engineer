@@ -1,5 +1,6 @@
 <script>
   import RobotWorkbench from './RobotWorkbench.svelte';
+  export let onWorkbenchReady = () => {};
 
   function handleNavClick(event, href) {
     event.preventDefault();
@@ -33,7 +34,7 @@
     </div>
     <div class="bench-teaser"><span class="teaser-line"></span><p>Currently on my bench<br /><strong>SO-101 · Reachy Mini · Electronics</strong></p></div>
   </div>
-  <div class="hero-decoration"><RobotWorkbench /></div>
+  <div class="hero-decoration"><RobotWorkbench onReady={onWorkbenchReady} /></div>
 </section>
 
 <style>

@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import Hero from './components/Hero.svelte';
   import About from './components/About.svelte';
   import Experience from './components/Experience.svelte';
@@ -11,7 +11,19 @@
   import { createStarfield } from './lib/starfield.js';
 
   let backgroundCanvas;
-  onMount(() => createStarfield(backgroundCanvas));
+  let mounted = false;
+  async function revealSite() {
+    await tick();
+    const images = [...document.querySelectorAll('#hero img')];
+    await Promise.allSettled([document.fonts.ready, ...images.map(image => image.decode())]);
+    if (mounted) document.dispatchEvent(new Event('portfolio:ready'));
+  }
+  onMount(() => {
+    mounted = true;
+    document.dispatchEvent(new Event('portfolio:mounted'));
+    const dispose = createStarfield(backgroundCanvas);
+    return () => { mounted = false; dispose(); };
+  });
 </script>
 
 <Nav />
@@ -19,7 +31,7 @@
 <canvas bind:this={backgroundCanvas} class="starfield" aria-hidden="true"></canvas>
 
 <main>
-  <Hero />
+  <Hero onWorkbenchReady={revealSite} />
   <About />
   <Experience />
   <Projects />
