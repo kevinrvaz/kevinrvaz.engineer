@@ -10,6 +10,8 @@
     { href: '#about', label: 'About' },
     { href: '#experience', label: 'Experience' },
     { href: '#projects', label: 'Projects' },
+    { href: '#wins', label: 'Wins' },
+    { href: '#talks', label: 'Talks' },
     { href: '#skills', label: 'Skills' },
     { href: '#contact', label: 'Contact' }
   ];
@@ -39,11 +41,11 @@
   <div class="nav-container">
     <a href="#hero" class="logo">KRV</a>
 
-    <button class="menu-toggle" on:click={toggleMenu} aria-label="Toggle menu">
+    <button class="menu-toggle" on:click={toggleMenu} aria-label="Toggle menu" aria-expanded={isMenuOpen} aria-controls="nav-links">
       <span class:open={isMenuOpen}></span>
     </button>
 
-    <ul class:open={isMenuOpen}>
+    <ul id="nav-links" class:open={isMenuOpen}>
       {#each navItems as item}
         <li>
           <a href={item.href} on:click={closeMenu}>{item.label}</a>
@@ -257,7 +259,7 @@
     background: var(--accent);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 1024px) {
     .menu-toggle {
       display: block;
     }
@@ -265,6 +267,8 @@
     ul {
       position: absolute;
       top: 100%;
+      max-height: calc(100dvh - 6rem);
+      overflow-y: auto;
       left: 0;
       right: 0;
       flex-direction: column;
@@ -273,6 +277,7 @@
       gap: 0.5rem;
       transform: translateY(-100%);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
       transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
       border-bottom: 3px solid;
@@ -282,6 +287,7 @@
     ul.open {
       transform: translateY(0);
       opacity: 1;
+      visibility: visible;
       pointer-events: all;
     }
 

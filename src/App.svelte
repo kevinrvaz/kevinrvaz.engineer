@@ -1,9 +1,11 @@
 <script>
-  import { onMount, tick } from 'svelte';
+  import { onMount } from 'svelte';
   import Hero from './components/Hero.svelte';
   import About from './components/About.svelte';
   import Experience from './components/Experience.svelte';
   import Projects from './components/Projects.svelte';
+  import Talks from './components/Talks.svelte';
+  import Wins from './components/Wins.svelte';
   import Skills from './components/Skills.svelte';
   import Contact from './components/Contact.svelte';
   import Nav from './components/Nav.svelte';
@@ -11,18 +13,8 @@
   import { createStarfield } from './lib/starfield.js';
 
   let backgroundCanvas;
-  let mounted = false;
-  async function revealSite() {
-    await tick();
-    const images = [...document.querySelectorAll('#hero img')];
-    await Promise.allSettled([document.fonts.ready, ...images.map(image => image.decode())]);
-    if (mounted) document.dispatchEvent(new Event('portfolio:ready'));
-  }
   onMount(() => {
-    mounted = true;
-    document.dispatchEvent(new Event('portfolio:mounted'));
-    const dispose = createStarfield(backgroundCanvas);
-    return () => { mounted = false; dispose(); };
+    return createStarfield(backgroundCanvas);
   });
 </script>
 
@@ -31,10 +23,12 @@
 <canvas bind:this={backgroundCanvas} class="starfield" aria-hidden="true"></canvas>
 
 <main>
-  <Hero onWorkbenchReady={revealSite} />
+  <Hero />
   <About />
   <Experience />
   <Projects />
+  <Wins />
+  <Talks />
   <Skills />
   <Contact />
 </main>

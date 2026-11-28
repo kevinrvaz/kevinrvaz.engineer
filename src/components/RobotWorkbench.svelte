@@ -2,15 +2,14 @@
   import { onMount } from 'svelte';
 
   import { workbenchItems as items } from '../lib/workbenchContent.js';
-  export let onReady = () => {};
 
   let canvas;
   let engine;
   let selected = null;
-  let status = 'loading';
+  let status = 'static';
   let paused = false;
   $: active = items.find(item => item.id === selected) || items[0];
-  $: if (status !== 'loading') onReady();
+  $: staticView = status === 'static' || status === 'unavailable';
 
   function select(id) {
     selected = id;
@@ -21,6 +20,7 @@
     engine?.pause(paused);
   }
   onMount(() => {
+    status = 'loading';
     let mounted = true;
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updateMotion = () => { paused = motionPreference.matches; engine?.pause(paused); };
@@ -51,18 +51,20 @@
   </div>
   <div class="viewport">
     <div class="stage-glow"></div>
-    <canvas bind:this={canvas} aria-label="Interactive 3D workbench with two SO-101 arms on a wooden desk, Reachy Mini, development screens, a camera stand, and an electronics board. Drag to rotate. Use the buttons below to select an object." class:hidden={status === 'unavailable'}></canvas>
+    <canvas bind:this={canvas} aria-label="Interactive 3D workbench with two SO-101 arms on a wooden desk, Reachy Mini, development screens, a camera stand, and an electronics board. Drag to rotate. Use the buttons below to select an object." class:hidden={staticView}></canvas>
+    {#if staticView || status === 'loading'}
+      <img class="fallback" src="./workbench.jpg" alt="My robotics workbench with two dark robot arms, Reachy Mini, and development screens" />
+    {/if}
     {#if status === 'loading'}
       <div class="scene-status" role="status">Assembling the workbench…</div>
     {:else if status === 'partial'}
       <div class="scene-status" role="status">Some models couldn’t load. You can still explore below.</div>
     {:else if status === 'unavailable'}
-      <img class="fallback" src="./workbench.jpg" alt="My robotics workbench with two dark robot arms, Reachy Mini, and development screens" />
       <div class="scene-status" role="status">A look at the real workbench. Explore the hardware below.</div>
     {/if}
     <div class="scene-footer">
-      <span>{status === 'unavailable' ? 'FROM MY DESK' : 'DRAG TO EXPLORE · SELECT AN OBJECT'}</span>
-      {#if status !== 'unavailable'}
+      <span>{staticView ? 'FROM MY DESK' : 'DRAG TO EXPLORE · SELECT AN OBJECT'}</span>
+      {#if !staticView}
         <div class="scene-controls">
           <button type="button" on:click={toggleMotion} aria-pressed={paused} aria-label={paused ? 'Resume robot animation' : 'Pause robot animation'}>{paused ? 'Resume' : 'Pause'}</button>
           <button type="button" on:click={() => engine?.reset()} aria-label="Reset workbench camera">Reset view</button>
@@ -72,7 +74,7 @@
   </div>
   <div class="object-picker" aria-label="Explore the workbench">
     {#each items as item}
-      <button type="button" class:active={selected === item.id} on:click={() => select(item.id)} aria-pressed={selected === item.id} aria-controls="workbench-description" style="--color:{item.color}">
+      <button type="button" disabled={status === 'static'} class:active={selected === item.id} on:click={() => select(item.id)} aria-pressed={selected === item.id} aria-controls="workbench-description" style="--color:{item.color}">
         <span class="item-number">{item.number}</span>
         <span><strong>{item.name}</strong><small>{item.type}</small></span>
         <span class="item-dot"></span>
@@ -99,7 +101,7 @@
   canvas.hidden { display: none; }
   .stage-glow { position: absolute; inset: 15% 5% 5%; background: radial-gradient(ellipse, #bce6fa18, transparent 70%); pointer-events: none; }
   .scene-status { position: absolute; bottom: 55px; left: 18px; right: 18px; margin: auto; width: fit-content; padding: 7px 12px; background: #0c1924e8; border: 1px solid #344d5c; border-radius: 6px; color: #c4d5e0; font-size: 11px; text-align: center; pointer-events: none; }
-  .fallback { width: 100%; height: 100%; object-fit: cover; padding: 20px 20px 45px; border-radius: 24px; }
+  .fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; padding: 20px 20px 45px; border-radius: 24px; pointer-events: none; }
   .scene-footer { position: absolute; bottom: 12px; left: 24px; right: 24px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .scene-footer > span { font: 8px var(--font-mono); letter-spacing: 1px; color: #93a9b9; }
   .scene-controls { display: flex; gap: 6px; }

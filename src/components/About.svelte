@@ -23,6 +23,10 @@
         I maintain an active open source presence with <strong>51 GitHub repositories</strong>
         and have been recognized as an <strong>Arctic Code Vault Contributor</strong>.
       </p>
+      <p>
+        I also share what I'm building through <a href="#talks">conference and meetup talks</a>,
+        including MCP sampling at MCP Dev Summit Bengaluru and expressive robotics with BangPypers.
+      </p>
     </div>
     <div class="about-highlights">
       <div class="highlight-card">

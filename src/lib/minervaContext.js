@@ -45,6 +45,23 @@ export function buildSystemPrompt(pageContext) {
       contextParts.push(`PROJECTS: ${projText}`);
     }
 
+    if (pageContext.talks?.length > 0) {
+      const talksText = pageContext.talks.map(talk => {
+        const details = [talk.type, talk.date, talk.location].filter(Boolean).join(', ');
+        const resources = talk.resources?.map(resource => `${resource.label}: ${resource.href}`).join('; ');
+        return `${talk.title} at ${talk.event} (${details}). ${talk.description || ''}${resources ? ` Resources: ${resources}` : ''}`;
+      }).join('\n');
+      contextParts.push(`CONFERENCE AND MEETUP TALKS: ${talksText}`);
+    }
+
+    if (pageContext.wins?.length > 0) {
+      const winsText = pageContext.wins.map(win => {
+        const resources = win.resources?.map(resource => `${resource.label}: ${resource.href}`).join('; ');
+        return `${win.title}: ${win.result} at ${win.event}. Prize: ${win.prize}. ${win.description || ''} ${win.notes?.join(' ') || ''}${resources ? ` Resources: ${resources}` : ''}`;
+      }).join('\n');
+      contextParts.push(`WINS AND AWARDS: ${winsText}`);
+    }
+
     // Skills by category
     if (pageContext.skillCategories?.length > 0) {
       const skillsText = pageContext.skillCategories.map(c =>
@@ -94,7 +111,7 @@ SCENE DETAILS: ${workbenchScene}`);
 
 ${contextInfo}
 
-Answer questions about Kevin, the main site sections, projects, skills, experience, contact details, and the robotics workbench using the facts above. Treat questions about "the bench", "the robots", "the arm", or "Reachy" as referring to this workbench. Distinguish Kevin's stated hands-on work from decorative scene details and illustrative animation. Do not infer completed robotics projects, hardware specifications, training results, or links that are not provided. Do not confuse this Minerva portfolio assistant with the separate MinervaAIStudio project.
+Answer questions about Kevin, the main site sections, projects, talks, skills, experience, contact details, and the robotics workbench using the facts above. Treat questions about "the bench", "the robots", or "the arm" as referring to this workbench. For Reachy questions, use the talk details when the visitor asks about the presentation, meetup, or speech pipeline; otherwise explain the workbench. Distinguish Kevin's stated hands-on work from decorative scene details and illustrative animation. Do not infer completed robotics projects, hardware specifications, training results, or links that are not provided. Do not confuse this Minerva portfolio assistant with the separate MinervaAIStudio project.
 Be concise and helpful. Use Markdown for lists, emphasis, code, and supplied links when useful. Avoid em dashes. Occasionally say "Hoo!" to stay in character. If a detail is not provided, say so without claiming that you lack all knowledge of the workbench.`
   };
 

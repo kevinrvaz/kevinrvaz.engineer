@@ -40,6 +40,43 @@ export function extractPageContext(document = globalThis.document) {
     }
   });
 
+  // Talks and their public resources
+  const talks = [];
+  document.querySelectorAll('#talks .talk-card').forEach(card => {
+    const title = card.querySelector('h3')?.textContent?.trim();
+    if (!title) return;
+    talks.push({
+      title,
+      type: card.querySelector('.talk-type')?.textContent?.trim(),
+      event: card.querySelector('.talk-event')?.textContent?.trim(),
+      date: card.querySelector('time')?.textContent?.trim(),
+      location: card.querySelector('.talk-location')?.textContent?.trim(),
+      description: card.querySelector('.talk-description')?.textContent?.trim(),
+      resources: Array.from(card.querySelectorAll('.talk-links a')).map(link => ({
+        label: link.textContent?.trim(),
+        href: link.getAttribute('href'),
+      })),
+    });
+  });
+
+  const wins = [];
+  document.querySelectorAll('#wins .win-card').forEach(card => {
+    const title = card.querySelector('h3')?.textContent?.trim();
+    if (!title) return;
+    wins.push({
+      title,
+      event: card.querySelector('.win-event')?.textContent?.trim(),
+      result: card.querySelector('.win-result')?.textContent?.trim(),
+      prize: card.querySelector('.win-prize')?.textContent?.trim(),
+      description: card.querySelector('.win-description')?.textContent?.trim(),
+      notes: Array.from(card.querySelectorAll('.build-notes dd')).map(note => note.textContent?.trim()),
+      resources: Array.from(card.querySelectorAll('.win-links a')).map(link => ({
+        label: link.textContent?.trim(),
+        href: link.getAttribute('href'),
+      })),
+    });
+  });
+
   // Skills by category
   const skillCategories = [];
   document.querySelectorAll('.skill-category').forEach(cat => {
@@ -90,6 +127,8 @@ export function extractPageContext(document = globalThis.document) {
     highlights,
     experiences,
     projects,
+    talks,
+    wins,
     skillCategories,
     achievements,
     socialLinks,

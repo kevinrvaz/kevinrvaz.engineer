@@ -4,6 +4,8 @@
   import RobotOwl from './RobotOwl.svelte';
   import { extractPageContext } from '../lib/siteContext.js';
   import { workbenchOverview, workbenchItems } from '../lib/workbenchContent.js';
+  import { talks } from '../lib/talks.js';
+  import { wins } from '../lib/wins.js';
   import { getMinervaBackend, createChromeBackend } from '../lib/minervaChrome.js';
 
   let backend = 'download';
@@ -383,6 +385,15 @@
 
   function getFallbackResponse(input) {
     const lowerInput = input.toLowerCase();
+    if (/\b(wins?|won|awards?|hackathons?|leonardo|sketchbot)\b|physical ai/.test(lowerInput)) {
+      return wins.map(win => `**${win.title}** won **${win.result}** at ${win.event}, with a ${win.prize} as the prize. ${win.description}\n\n${win.resources.map(resource => `[${resource.label}](${resource.href})`).join(' · ')}`).join('\n\n') +
+        '\n\nSee the [Wins section](#wins) for build notes and photos.';
+    }
+    if (/\b(talks?|meetups?|conferences?|presentations?|slides?|sampling|summit|bangpypers)\b|speech pipeline/.test(lowerInput)) {
+      return 'Kevin shares his work at conferences and community meetups:\n\n' +
+        talks.map(talk => `- **${talk.title}** at ${talk.event} (${talk.dateLabel}). ${talk.description}\n  ${talk.resources.map(resource => `[${resource.label}](${resource.href})`).join(' · ')}`).join('\n\n') +
+        '\n\nExplore the [Talks & Community section](#talks) for more.';
+    }
     if (/robot|workbench|bench|reachy|so[- ]?101|electronics|solder/.test(lowerInput)) {
       return workbenchOverview + '\n\n' +
         workbenchItems.map(item => `- **${item.name}:** ${item.description}`).join('\n') +
