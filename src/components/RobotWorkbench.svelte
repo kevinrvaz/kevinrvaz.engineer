@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
 
   import { workbenchItems as items } from '../lib/workbenchContent.js';
+  export let onReady = () => {};
 
   let canvas;
   let engine;
@@ -22,6 +23,15 @@
   onMount(() => {
     status = 'loading';
     let mounted = true;
+    let reportedReady = false;
+    const updateStatus = value => {
+      if (!mounted) return;
+      status = value;
+      if (value !== 'loading' && !reportedReady) {
+        reportedReady = true;
+        onReady();
+      }
+    };
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updateMotion = () => { paused = motionPreference.matches; engine?.pause(paused); };
     updateMotion();
@@ -31,15 +41,15 @@
       try {
         engine = createRobotWorkbench(canvas, {
           onSelect: select,
-          onStatus: value => { if (mounted) status = value; },
+          onStatus: updateStatus,
         });
         engine.select(selected);
         engine.pause(paused);
       } catch (error) {
-        status = 'unavailable';
+        updateStatus('unavailable');
         console.warn('Workbench preview unavailable:', error);
       }
-    }).catch(() => { if (mounted) status = 'unavailable'; });
+    }).catch(() => updateStatus('unavailable'));
     return () => { mounted = false; motionPreference.removeEventListener('change', updateMotion); engine?.dispose(); };
   });
 </script>

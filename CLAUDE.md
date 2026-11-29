@@ -16,8 +16,11 @@ npm run deploy   # Build and deploy to GitHub Pages
 This is a Svelte 4 portfolio website built with Vite, deployed to GitHub Pages.
 `npm run build` prerenders the same app into `dist/index.html` via `scripts/prerender.mjs`.
 The browser hydrates that HTML; development uses client rendering. Keep all portfolio content
-readable without JavaScript and browser-only code inside lifecycle hooks. Loading 3D assets
-must never hide or block the rest of the page. Use `npm run preview` to verify the built HTML.
+readable without JavaScript and browser-only code inside lifecycle hooks. The circuit intro
+is hidden until its inline bootstrap runs and waits for the workbench, hero images, and fonts.
+Keep the app HTML visible and accessible underneath it; never add `inert` or hide the app.
+The intro must remain skippable, dismiss on asset readiness, and expire after five seconds
+even if the app bundle fails. Use `npm run preview` to verify the built HTML.
 
 ### Component Structure
 - `src/App.svelte` - Main app shell, mounts the page sections and background starfield

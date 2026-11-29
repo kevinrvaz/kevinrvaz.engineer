@@ -24,7 +24,9 @@ test('content is visible by default and does not depend on a loading gate', () =
   const appTag = page.match(/<div id="app"[^>]*>/)[0];
   assert.match(appTag, /data-prerendered/);
   assert.doesNotMatch(appTag, /inert|aria-hidden|data-loading/);
-  assert.doesNotMatch(page, /site-loader|site-loading|portfolio:ready|portfolio:mounted/);
+  assert.match(page, /<div id="site-loader" hidden /);
+  assert.match(page, /#site-loader\[hidden\]\s*\{\s*display:\s*none/);
+  assert.doesNotMatch(page, /#app\s*(?:\[[^\]]+\])?\s*\{|body\.site-loading/);
   assert.match(page, /src="\.\/workbench\.jpg"/);
   assert.doesNotMatch(page, /Assembling the workbench/);
 });
