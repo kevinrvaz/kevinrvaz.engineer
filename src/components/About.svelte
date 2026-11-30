@@ -30,7 +30,7 @@
     </div>
     <div class="about-highlights">
       <div class="highlight-card">
-        <span class="number">5+</span>
+        <span class="number">6</span>
         <span class="label">Years Experience</span>
       </div>
       <div class="highlight-card">
