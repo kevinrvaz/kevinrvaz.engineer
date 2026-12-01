@@ -9,16 +9,34 @@
   let selected = null;
   let status = 'static';
   let paused = false;
+  let view = 'bench';
+  let inspecting = false;
+  let joints = [];
+  $: canInspect = selected === 'so101' && joints.length > 0 && !staticView;
   $: active = items.find(item => item.id === selected) || items[0];
   $: staticView = status === 'static' || status === 'unavailable';
 
   function select(id) {
     selected = id;
+    if (selected !== 'so101') inspecting = false;
     engine?.select(id);
+    joints = engine?.getArmJoints() || [];
   }
   function toggleMotion() {
     paused = !paused;
     engine?.pause(paused);
+    if (!paused) inspecting = false;
+  }
+  function toggleInspector() {
+    inspecting = !inspecting;
+    if (inspecting) {
+      paused = true;
+      joints = engine?.inspectArm() || [];
+    }
+  }
+  function adjustJoint(id, event) {
+    engine?.setArmJoint(id, Number(event.currentTarget.value));
+    joints = engine?.getArmJoints() || [];
   }
   onMount(() => {
     status = 'loading';
@@ -27,13 +45,14 @@
     const updateStatus = value => {
       if (!mounted) return;
       status = value;
+      joints = engine?.getArmJoints() || [];
       if (value !== 'loading' && !reportedReady) {
         reportedReady = true;
         onReady();
       }
     };
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updateMotion = () => { paused = motionPreference.matches; engine?.pause(paused); };
+    const updateMotion = () => { paused = motionPreference.matches; inspecting = false; engine?.pause(paused); };
     updateMotion();
     motionPreference.addEventListener('change', updateMotion);
     import('../lib/robotWorkbench.js').then(({ createRobotWorkbench }) => {
@@ -42,6 +61,7 @@
         engine = createRobotWorkbench(canvas, {
           onSelect: select,
           onStatus: updateStatus,
+          onViewChange: value => { view = value; },
         });
         engine.select(selected);
         engine.pause(paused);
@@ -54,94 +74,89 @@
   });
 </script>
 
-<div class="workbench" style="--item-color:{active.color}">
-  <div class="bench-header">
-    <span class="bench-title"><span class="status-dot"></span> THE ROBOTICS WORKBENCH</span>
-    <span class="edition">KRV / LAB 01</span>
-  </div>
+<div class="workbench">
+  <div class="bench-header"><span class="bench-title">The robotics workbench</span><span class="edition">Interactive 3D</span></div>
   <div class="viewport">
-    <div class="stage-glow"></div>
-    <canvas bind:this={canvas} aria-label="Interactive 3D workbench with two SO-101 arms on a wooden desk, Reachy Mini, development screens, a camera stand, and an electronics board. Drag to rotate. Use the buttons below to select an object." class:hidden={staticView}></canvas>
+    <canvas bind:this={canvas} aria-label="Interactive 3D workbench with two SO-101 arms, Reachy Mini, and electronics. Drag to rotate, or use the camera and object buttons below." class:hidden={staticView}></canvas>
     {#if staticView || status === 'loading'}
-      <img class="fallback" src="./workbench.jpg" alt="My robotics workbench with two dark robot arms, Reachy Mini, and development screens" />
+      <img class="fallback" src="./workbench.jpg" alt="My robotics workbench with two robot arms, Reachy Mini, and development screens" />
     {/if}
-    {#if status === 'loading'}
-      <div class="scene-status" role="status">Assembling the workbench…</div>
-    {:else if status === 'partial'}
-      <div class="scene-status" role="status">Some models couldn’t load. You can still explore below.</div>
-    {:else if status === 'unavailable'}
-      <div class="scene-status" role="status">A look at the real workbench. Explore the hardware below.</div>
-    {/if}
-    <div class="scene-footer">
-      <span>{staticView ? 'FROM MY DESK' : 'DRAG TO EXPLORE · SELECT AN OBJECT'}</span>
-      {#if !staticView}
-        <div class="scene-controls">
-          <button type="button" on:click={toggleMotion} aria-pressed={paused} aria-label={paused ? 'Resume robot animation' : 'Pause robot animation'}>{paused ? 'Resume' : 'Pause'}</button>
-          <button type="button" on:click={() => engine?.reset()} aria-label="Reset workbench camera">Reset view</button>
-        </div>
-      {/if}
-    </div>
+    {#if status === 'loading'}<div class="scene-status" role="status">Assembling the workbench…</div>
+    {:else if status === 'partial'}<div class="scene-status" role="status">Some models couldn’t load. You can still explore below.</div>
+    {:else if status === 'unavailable'}<div class="scene-status" role="status">A look at the real workbench. Explore the hardware below.</div>{/if}
+    <span class="scene-hint">{staticView ? 'From my desk' : 'Drag to orbit · Select a model'}</span>
   </div>
+  {#if !staticView}
+    <div class="scene-toolbar">
+      <div class="camera-controls" role="group" aria-label="Camera view">
+        {#each ['bench', 'front', 'top'] as preset}
+          <button type="button" aria-pressed={view === preset} on:click={() => engine?.setView(preset)}>{preset}</button>
+        {/each}
+      </div>
+      <button class="motion-control" type="button" on:click={toggleMotion} aria-pressed={paused} aria-label={paused ? 'Resume robot animation' : 'Pause robot animation'}>{paused ? 'Resume' : 'Pause'}</button>
+    </div>
+  {/if}
   <div class="object-picker" aria-label="Explore the workbench">
     {#each items as item}
-      <button type="button" disabled={status === 'static'} class:active={selected === item.id} on:click={() => select(item.id)} aria-pressed={selected === item.id} aria-controls="workbench-description" style="--color:{item.color}">
-        <span class="item-number">{item.number}</span>
-        <span><strong>{item.name}</strong><small>{item.type}</small></span>
-        <span class="item-dot"></span>
-      </button>
+      <button type="button" disabled={status === 'static'} class:active={selected === item.id} on:click={() => select(item.id)} aria-pressed={selected === item.id} aria-controls="workbench-description"><strong>{item.name}</strong><small>{item.type}</small></button>
     {/each}
   </div>
   <div class="object-description" id="workbench-description" aria-live="polite">
-    <span class="detail-label">ON MY BENCH / {active.number}</span>
     <p>{active.description}</p>
   </div>
-  <p class="scene-note">Inspired by my actual workbench. Illustrative motion.</p>
+  {#if canInspect}
+    <div class="joint-inspector">
+      <button type="button" class="inspect-toggle" aria-expanded={inspecting} aria-controls="arm-joints" on:click={toggleInspector}>Adjust SO-101 joints <span aria-hidden="true">{inspecting ? '−' : '+'}</span></button>
+      {#if inspecting}
+        <div id="arm-joints">
+          <p class="joint-note">Model angles in degrees. Animation paused; sliders follow the URDF joint limits.</p>
+          <div class="joint-grid">
+            {#each joints as joint}
+              <div class="joint-control">
+                <label for={`joint-${joint.id}`}>{joint.label}<output for={`joint-${joint.id}`}>{joint.value.toFixed(1)}°</output></label>
+                <input id={`joint-${joint.id}`} type="range" min={joint.min} max={joint.max} step="0.1" value={joint.value} aria-valuetext={`${joint.value.toFixed(1)} degrees`} on:input={(event) => adjustJoint(joint.id, event)} />
+              </div>
+            {/each}
+          </div>
+        </div>
+      {/if}
+    </div>
+  {/if}
+  <p class="scene-note">Inspired by my desk. Illustrative motion; no hardware connection.</p>
 </div>
 
 <style>
-  .workbench { width: 100%; min-width: 0; text-align: left; border: 1px solid #38505e; border-radius: 18px; background: linear-gradient(145deg, #10212ce8, #0a101bf5 65%); box-shadow: 0 24px 80px #0005, 0 0 70px #00d4ff08; overflow: hidden; }
-  .bench-header { display: flex; justify-content: space-between; gap: 12px; padding: 21px 24px 0; position: relative; z-index: 1; }
-  .bench-title, .edition { font: 10px var(--font-mono); letter-spacing: 1.6px; color: var(--text-secondary); }
-  .bench-title { display: flex; align-items: center; gap: 8px; }
-  .status-dot { width: 6px; height: 6px; background: #a9efb7; border-radius: 50%; box-shadow: 0 0 9px #a9efb755; }
-  .edition { color: #738a9b; }
-  .viewport { height: 430px; position: relative; background: radial-gradient(ellipse at 50% 42%, #293544 0%, #1b2937 45%, #101d2a 78%, #0b1621 100%); margin-top: 16px; }
-  canvas { position: relative; display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  .workbench { width: 100%; min-width: 0; border: 1px solid var(--border-muted); border-radius: 8px; background: var(--surface); overflow: hidden; }
+  .bench-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-muted); }
+  .bench-title { font-size: 0.875rem; color: var(--text-primary); }
+  .edition { color: var(--text-muted); font: 0.75rem/1.5 var(--font-mono); }
+  .viewport { height: 360px; position: relative; background: #17232d; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
   canvas:active { cursor: grabbing; }
   canvas.hidden { display: none; }
-  .stage-glow { position: absolute; inset: 15% 5% 5%; background: radial-gradient(ellipse, #bce6fa18, transparent 70%); pointer-events: none; }
-  .scene-status { position: absolute; bottom: 55px; left: 18px; right: 18px; margin: auto; width: fit-content; padding: 7px 12px; background: #0c1924e8; border: 1px solid #344d5c; border-radius: 6px; color: #c4d5e0; font-size: 11px; text-align: center; pointer-events: none; }
-  .fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; padding: 20px 20px 45px; border-radius: 24px; pointer-events: none; }
-  .scene-footer { position: absolute; bottom: 12px; left: 24px; right: 24px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .scene-footer > span { font: 8px var(--font-mono); letter-spacing: 1px; color: #93a9b9; }
-  .scene-controls { display: flex; gap: 6px; }
-  .scene-controls button { border: 1px solid #344857; border-radius: 5px; padding: 5px 8px; background: #101d29de; color: var(--text-secondary); font-size: 10px; cursor: pointer; }
-  .object-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 0 18px; }
-  .object-picker button { appearance: none; display: flex; align-items: center; gap: 9px; text-align: left; padding: 13px 10px; border: 1px solid #2a3c49; background: #111d29; border-radius: 8px; color: var(--text-primary); cursor: pointer; transition: border-color 180ms, background 180ms; }
-  .object-picker button:hover, .object-picker button.active { border-color: var(--color); background: #182936; }
-  .item-number { font: 10px var(--font-mono); color: var(--color); }
-  strong { display: block; font-size: var(--text-small-size); white-space: nowrap; }
-  small { display: block; font-size: 11px; color: var(--text-muted); margin-top: 3px; }
-  .item-dot { width: 4px; height: 4px; border-radius: 50%; margin-left: auto; background: var(--color); opacity: 0.3; }
-  .active .item-dot { opacity: 1; box-shadow: 0 0 8px var(--color); }
-  .object-description { padding: 18px 24px 6px; min-height: 100px; }
-  .detail-label { font: 8px var(--font-mono); letter-spacing: 1.4px; color: var(--item-color); }
-  .object-description p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-top: 6px; max-width: 450px; }
-  .scene-note { margin: 0; padding: 5px 24px 18px; font-size: 11px; color: var(--text-muted); }
-  button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-  @media (max-width: 600px) {
-    .bench-header { padding: 18px 15px 0; }
-    .bench-title { font-size: 8px; letter-spacing: 1px; }
-    .edition { font-size: 8px; letter-spacing: 0; }
-    .viewport { height: 340px; }
-    .object-picker { padding: 0 10px; gap: 5px; }
-    .object-picker button { gap: 5px; padding: 11px 7px; }
-    strong { font-size: 12px; }
-    small { font-size: 10px; }
-    .item-number, .item-dot { display: none; }
-    .scene-footer { left: 15px; right: 15px; }
-    .scene-footer > span { font-size: 7px; letter-spacing: 0; }
-    .object-description { padding-left: 16px; padding-right: 16px; min-height: 112px; }
-    .scene-note { padding-left: 16px; padding-right: 16px; }
-  }
+  .fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .scene-status { position: absolute; bottom: 3rem; left: 1rem; right: 1rem; width: fit-content; margin: auto; padding: 0.5rem 0.75rem; background: #0b1012ee; border: 1px solid var(--border-muted); border-radius: 4px; color: var(--text-secondary); font-size: 0.875rem; text-align: center; }
+  .scene-hint { position: absolute; bottom: 0.65rem; left: 1rem; color: #d0dade; background: #101618db; padding: 0.2rem 0.5rem; font: 0.75rem/1.5 var(--font-mono); pointer-events: none; }
+  .scene-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.35rem 1rem; border-bottom: 1px solid var(--border-muted); }
+  .camera-controls { display: flex; gap: 0.25rem; }
+  .scene-toolbar button { color: var(--text-muted); background: transparent; border: 1px solid transparent; border-radius: 4px; min-height: 44px; padding: 0.5rem 0.65rem; font-size: 0.875rem; cursor: pointer; }
+  .camera-controls button { text-transform: capitalize; }
+  .scene-toolbar button:hover, .scene-toolbar button[aria-pressed="true"] { color: var(--accent); background: var(--surface-raised); }
+  .object-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 1rem 1rem 0; gap: 0.5rem; }
+  .object-picker button { text-align: left; padding: 0.7rem; border: 1px solid var(--border-muted); border-radius: 4px; background: transparent; color: var(--text-primary); cursor: pointer; }
+  .object-picker button:hover, .object-picker button.active { border-color: var(--accent); background: var(--surface-raised); }
+  strong { display: block; font-size: 0.875rem; font-weight: 550; }
+  small { display: block; color: var(--text-muted); font-size: 0.75rem; margin-top: 0.2rem; }
+  .object-description { padding: 1rem 1.25rem 0; }
+  .object-description p { font-size: 1rem; color: var(--text-secondary); line-height: 1.65; }
+  .scene-note { padding: 0.75rem 1.25rem 1rem; color: var(--text-muted); font-size: 0.75rem; }
+  .joint-inspector { margin: 1rem 1.25rem 0; border-top: 1px solid var(--border-muted); }
+  .inspect-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0.75rem 0; min-height: 44px; border: 0; color: var(--accent); background: transparent; cursor: pointer; font-size: 0.875rem; }
+  .joint-note { font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1rem; }
+  .joint-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.5rem; }
+  .joint-control label { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--text-secondary); font-size: 0.8125rem; }
+  output { color: var(--accent); font: 0.75rem/1.5 var(--font-mono); font-variant-numeric: tabular-nums; }
+  input { width: 100%; height: 28px; accent-color: var(--accent); cursor: pointer; }
+  @media (max-width: 640px) { .viewport { height: 320px; } .object-picker { padding-left: 0.75rem; padding-right: 0.75rem; gap: 0.35rem; } .object-picker button { padding: 0.65rem 0.45rem; } small { font-size: 0.75rem; } .bench-header { padding: 0.85rem 1rem; } }
+  @media (max-width: 360px) { .edition { display: none; } .joint-grid { grid-template-columns: 1fr; } }
 </style>

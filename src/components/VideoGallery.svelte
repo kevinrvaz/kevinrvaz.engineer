@@ -86,7 +86,7 @@
   .video-caption strong { display: block; font-size: 1rem; line-height: 1.4; }
   .video-caption > span { display: block; margin-top: 0.35rem; color: var(--accent); font-size: 0.875rem; }
   a:focus-visible, button:focus-visible, video:focus-visible { outline: 3px solid var(--accent-secondary); outline-offset: 4px; }
-  dialog { width: min(40rem, calc(100% - 2rem)); max-height: 92dvh; margin: auto; padding: 1rem; border: 2px solid var(--accent); background: #0a0a14; color: var(--text-primary); overflow-y: auto; }
+  dialog { width: min(40rem, calc(100% - 2rem)); max-height: 92dvh; margin: auto; padding: 1rem; border: 1px solid var(--border-muted); border-radius: 8px; background: var(--surface); color: var(--text-primary); overflow-y: auto; }
   dialog::backdrop { background: rgba(3, 5, 12, 0.9); backdrop-filter: blur(5px); }
   .player-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
   h3 { font-size: 1.125rem; line-height: 1.4; }

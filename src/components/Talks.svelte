@@ -3,6 +3,7 @@
 </script>
 
 <section id="talks" aria-labelledby="talks-heading">
+  <p class="section-kicker">Sharing the work</p>
   <h2 id="talks-heading">Talks & Community</h2>
   <p class="section-intro">Sharing what I build and learn, from conference stages to local meetups. Explore the talks, try the demos, and take a look behind the scenes.</p>
 
@@ -67,10 +68,10 @@
   h2 { margin-bottom: 1.25rem; }
   .section-intro { max-width: 44rem; color: var(--text-secondary); margin-bottom: 2.5rem; }
   .talk-list { display: grid; gap: 2rem; }
-  .talk-card { min-width: 0; padding: 2rem; background: rgba(10, 10, 20, 0.95); border: 2px solid var(--accent); box-shadow: 6px 6px 0 var(--accent-secondary); }
+  .talk-card { min-width: 0; padding: 2rem; background: var(--surface); border: 1px solid var(--border-muted); border-radius: 8px; }
   .talk-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; padding-bottom: 1.5rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--border-muted); }
   .event-info { display: grid; gap: 0.65rem; }
-  .talk-type { justify-self: start; padding: 0.15rem 0.65rem; border: 1px solid var(--accent); color: var(--accent); font-size: 0.875rem; font-weight: 600; }
+  .talk-type { justify-self: start; padding: 0.15rem 0.65rem; border: 1px solid var(--border-muted); color: var(--accent); font-size: 0.875rem; font-weight: 600; }
   .talk-type.conference { border-color: var(--accent-secondary); color: var(--accent-secondary); }
   .talk-event { color: var(--text-primary); font-weight: 600; }
   .talk-meta { display: grid; gap: 0.3rem; text-align: right; color: var(--text-secondary); font-size: 0.875rem; flex-shrink: 0; }

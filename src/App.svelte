@@ -4,6 +4,7 @@
   import About from './components/About.svelte';
   import Experience from './components/Experience.svelte';
   import Projects from './components/Projects.svelte';
+  import OpenSource from './components/OpenSource.svelte';
   import Talks from './components/Talks.svelte';
   import Wins from './components/Wins.svelte';
   import Skills from './components/Skills.svelte';
@@ -33,11 +34,12 @@
 
 <main>
   <Hero onWorkbenchReady={finishLoadingAssets} />
-  <About />
-  <Experience />
   <Projects />
   <Wins />
   <Talks />
+  <OpenSource />
+  <About />
+  <Experience />
   <Skills />
   <Contact />
 </main>
@@ -49,99 +51,37 @@
   :global(:root) {
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'Fira Code', monospace;
-    --text-primary: #e6eef5;
-    --text-secondary: #acbdce;
-    --text-muted: #8fa6b8;
-    --text-on-accent: #09202a;
-    --accent: #78e4f4;
-    --accent-secondary: #d4b0ff;
-    --accent-blue: #91bfff;
-    --surface-raised: #152432;
-    --border-muted: #385367;
+    --text-primary: #e9eded;
+    --text-secondary: #b0babc;
+    --text-muted: #929fa3;
+    --text-on-accent: #092126;
+    --accent: #86d9df;
+    --accent-secondary: #b3c7ce;
+    --accent-blue: #a3c9df;
+    --surface: #101618;
+    --surface-raised: #192125;
+    --border-muted: #303b3f;
     --text-body-size: 1rem;
-    --text-small-size: 0.8125rem;
+    --text-small-size: 0.875rem;
     --text-card-title-size: 1.25rem;
     --text-subheading-size: 1.5rem;
-    --body-leading: 1.75;
+    --body-leading: 1.7;
   }
-  :global(button), :global(input), :global(textarea), :global(select) {
-    font-family: var(--font-sans);
-  }
-
-  .starfield {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  :global(*) {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
-  :global(html) {
-    scroll-behavior: smooth;
-  }
-
-  :global(body) {
-    font-family: var(--font-sans);
-    background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
-    color: var(--text-primary);
-    font-size: var(--text-body-size);
-    line-height: var(--body-leading);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  :global(a) {
-    color: var(--accent);
-    text-decoration: none;
-    transition: all 0.3s ease;
-    position: relative;
-  }
-
-  :global(a:hover) {
-    color: var(--text-primary);
-    text-shadow: none;
-  }
-
-  :global(section) {
-    padding: 5rem 2rem;
-    max-width: 1200px;
-    margin: 0 auto;
-    perspective: 1000px;
-  }
-
-  :global(h2) {
-    font-family: var(--font-sans);
-    font-size: clamp(1.75rem, 3vw, 2.25rem);
-    line-height: 1.2;
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    color: var(--text-primary);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    animation: none;
-    position: relative;
-  }
-
-  :global(h2::after) {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 64px;
-    height: 3px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
-  }
-
-  main {
-    position: relative;
-    z-index: 1;
-  }
+  :global(*) { margin: 0; padding: 0; box-sizing: border-box; }
+  :global(html) { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+  :global(body) { font-family: var(--font-sans); background: #0b1012; color: var(--text-primary); font-size: var(--text-body-size); line-height: var(--body-leading); min-height: 100vh; overflow-x: hidden; }
+  :global(button), :global(input), :global(textarea), :global(select) { font-family: var(--font-sans); }
+  :global(a) { color: var(--accent); text-decoration: none; transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease; }
+  :global(a:hover) { color: var(--text-primary); }
+  :global(section) { padding: 4.5rem 2.5rem; max-width: 1280px; margin: 0 auto; }
+  :global(h2) { font-family: var(--font-sans); font-size: clamp(1.875rem, 3.3vw, 2.75rem); line-height: 1.2; margin-bottom: 1rem; color: var(--text-primary); font-weight: 550; letter-spacing: -0.035em; }
+  :global(.section-kicker) { color: var(--accent); font: 0.8125rem/1.5 var(--font-mono); margin-bottom: 0.85rem; }
+  :global(.section-intro) { max-width: 42rem; color: var(--text-secondary); margin-bottom: 2.25rem; }
+  :global(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+  :global(summary) { cursor: pointer; }
+  :global(::selection) { background: #315d65; color: #fff; }
+  .starfield { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.18; }
+  main { position: relative; z-index: 1; }
+  @media (max-width: 640px) { :global(section) { padding: 3rem 1.25rem; } }
+  @media (prefers-reduced-motion: reduce) { :global(html) { scroll-behavior: auto; } }
 </style>

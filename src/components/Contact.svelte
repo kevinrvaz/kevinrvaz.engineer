@@ -35,21 +35,23 @@
 
 <section id="contact">
   <div class="contact-content">
-    <h2>Get In Touch</h2>
+    <p class="section-kicker">Keep the conversation going</p>
+    <h2>Let’s build something.</h2>
     <p class="contact-intro">
       I'm always interested in hearing about new opportunities, collaborations,
       or just having a chat about AI, software engineering, and open source.
       Feel free to reach out!
     </p>
 
-    <div class="goals-section">
-      <h3>2026 Goals</h3>
+    <details class="goals-section">
+      <summary>What I’m exploring next</summary>
+      <h3>2026 goals</h3>
       <ul>
         {#each goals2026 as goal}
           <li>{goal}</li>
         {/each}
       </ul>
-    </div>
+    </details>
 
     <div class="social-links">
       {#each socialLinks as link}
@@ -70,213 +72,21 @@
       <span>Bengaluru, India (UTC +05:30)</span>
     </div>
   </div>
+  <footer><span>Kevin Rohan Vaz</span><a href="#hero">Back to top</a></footer>
 </section>
 
 <style>
-  section {
-    min-height: 70vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-
-  section::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 600px;
-    height: 600px;
-    background: conic-gradient(
-      from 0deg,
-      transparent,
-      rgba(255, 0, 255, 0.1) 60deg,
-      transparent 120deg,
-      rgba(0, 255, 255, 0.1) 180deg,
-      transparent 240deg,
-      rgba(255, 255, 0, 0.1) 300deg,
-      transparent
-    );
-    border-radius: 50%;
-    animation: rotate-bg 20s linear infinite;
-    pointer-events: none;
-  }
-
-  @keyframes rotate-bg {
-    to { transform: translate(-50%, -50%) rotate(360deg); }
-  }
-
-  .contact-content {
-    text-align: center;
-    max-width: 650px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .contact-intro {
-    font-size: var(--text-body-size);
-    color: var(--text-secondary);
-    margin-bottom: 2.5rem;
-    padding: 1.5rem;
-    border-left: 4px solid;
-    border-image: linear-gradient(to bottom, var(--accent-secondary), var(--accent)) 1;
-    text-align: left;
-    background: rgba(10, 10, 20, 0.5);
-
-    line-height: var(--body-leading);
-  }
-
-  .goals-section {
-    background: rgba(10, 10, 20, 0.9);
-    border: 3px solid var(--accent);
-    border-radius: 0;
-    padding: 2rem;
-    margin-bottom: 2.5rem;
-    text-align: left;
-    position: relative;
-    box-shadow: 6px 6px 0 var(--accent-secondary);
-  }
-
-  .goals-section::before {
-    content: '2026';
-    position: absolute;
-    top: -15px;
-    left: 20px;
-    background: linear-gradient(135deg, var(--accent-secondary), var(--accent));
-    color: var(--text-on-accent);
-    padding: 0.25rem 1rem;
-    font-weight: 700;
-    font-size: 0.9rem;
-    letter-spacing: 0.02em;
-  }
-
-  .goals-section h3 {
-    color: var(--text-primary);
-    font-size: var(--text-card-title-size);
-    margin-bottom: 1.25rem;
-    letter-spacing: -0.02em;
-
-    font-weight: 600;
-  }
-
-  .goals-section ul {
-    list-style: none;
-    padding: 0;
-  }
-
-  .goals-section li {
-    position: relative;
-    padding-left: 2rem;
-    margin-bottom: 1rem;
-    color: var(--text-secondary);
-    font-weight: 400;
-    transition: all 0.3s ease;
-
-    font-size: var(--text-body-size);
-
-    line-height: var(--body-leading);
-  }
-
-  .goals-section li:hover {
-    transform: translateX(10px);
-    color: var(--accent);
-  }
-
-  .goals-section li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 5px;
-    width: 12px;
-    height: 12px;
-    background: var(--accent);
-    clip-path: polygon(0 50%, 100% 0, 100% 100%);
-  }
-
-  .social-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1rem;
-    margin-bottom: 2.5rem;
-  }
-
-  .social-link {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.85rem 1.5rem;
-    background: rgba(10, 10, 20, 0.9);
-    border: 3px solid var(--accent);
-    border-radius: 0;
-    color: var(--text-primary);
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    font-size: 0.85rem;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative;
-    box-shadow: 4px 4px 0 var(--accent-secondary);
-  }
-
-  .social-link:hover {
-    background: var(--accent);
-    color: var(--text-on-accent);
-    transform: translate(-4px, -4px);
-    box-shadow: 8px 8px 0 var(--accent-secondary);
-    border-color: var(--accent);
-  }
-
-  .social-link svg {
-    width: 22px;
-    height: 22px;
-    transition: transform 0.3s ease;
-  }
-
-  .social-link:hover svg {
-    transform: rotate(360deg) scale(1.2);
-  }
-
-  .location {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    color: var(--text-primary);
-    font-size: 1rem;
-    font-weight: 600;
-    padding: 1rem 2rem;
-    background: linear-gradient(135deg, rgba(255, 0, 255, 0.2), rgba(0, 255, 255, 0.2));
-    border: 2px solid;
-    border-image: linear-gradient(135deg, var(--accent-secondary), var(--accent)) 1;
-    letter-spacing: 0.02em;
-  }
-
-  .location svg {
-    color: var(--accent);
-    filter: drop-shadow(0 0 5px rgba(255, 255, 0, 0.5));
-    animation: location-pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes location-pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.2); }
-  }
-
-  @media (max-width: 600px) {
-    section::before {
-      width: 300px;
-      height: 300px;
-    }
-
-    .social-link {
-      padding: 0.75rem 1rem;
-      font-size: 0.75rem;
-    }
-
-    .social-link span {
-      display: none;
-    }
-  }
+  section { border-top: 1px solid var(--border-muted); margin-top: 2rem; padding-bottom: 2rem; }
+  .contact-content { max-width: 48rem; }
+  .contact-intro { color: var(--text-secondary); max-width: 42rem; }
+  .goals-section { margin-top: 1.25rem; }
+  summary { padding: 0.5rem 0; color: var(--text-muted); font-size: 0.875rem; }
+  h3 { font-size: 1rem; font-weight: 500; padding-top: 0.75rem; }
+  ul { padding-left: 1.25rem; color: var(--text-secondary); margin: 0.5rem 0 1rem; }
+  .social-links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; }
+  .social-link { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.85rem; border: 1px solid var(--border-muted); border-radius: 4px; color: var(--text-primary); font-size: 0.875rem; }
+  .social-link svg { width: 18px; height: 18px; }
+  .social-link:hover { color: var(--accent); border-color: var(--accent); }
+  .location { display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); font-size: 0.875rem; }
+  footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 4rem; padding-top: 1.5rem; padding-right: 4rem; border-top: 1px solid var(--border-muted); font: 0.8125rem/1.6 var(--font-mono); color: var(--text-muted); }
 </style>

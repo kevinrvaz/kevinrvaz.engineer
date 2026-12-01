@@ -4,6 +4,7 @@
 </script>
 
 <section id="wins" aria-labelledby="wins-heading">
+  <p class="section-kicker">Built under pressure</p>
   <h2 id="wins-heading">Wins</h2>
   <div class="wins-list">
     {#each wins as win (win.id)}
@@ -74,10 +75,10 @@
 <style>
   section { scroll-margin-top: 6rem; }
   .wins-list { display: grid; gap: 2rem; }
-  .win-card { min-width: 0; padding: 2rem; border: 2px solid var(--accent-secondary); background: rgba(10, 10, 20, 0.95); box-shadow: 6px 6px 0 var(--accent); }
+  .win-card { min-width: 0; padding: 2rem; border: 1px solid var(--border-muted); background: var(--surface); border-radius: 8px; }
   .win-summary { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 2rem; align-items: start; }
   .award { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.75rem 1rem; background: var(--surface-raised); border: 1px solid var(--border-muted); color: var(--accent-secondary); }
-  .win-result { font-size: 1.65rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; }
+  .win-result { font-size: 1.65rem; font-weight: 550; line-height: 1.2; letter-spacing: -0.03em; }
   .win-event { color: var(--accent-secondary); font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; }
   h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.25; letter-spacing: -0.03em; margin-bottom: 1rem; }
   .win-description { color: var(--text-secondary); max-width: 48rem; }

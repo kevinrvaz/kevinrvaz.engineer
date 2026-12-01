@@ -6,6 +6,7 @@
   import { workbenchOverview, workbenchItems } from '../lib/workbenchContent.js';
   import { talks } from '../lib/talks.js';
   import { wins } from '../lib/wins.js';
+  import { skillCategories, skillFocus } from '../lib/skills.js';
   import { getMinervaBackend, createChromeBackend } from '../lib/minervaChrome.js';
 
   let backend = 'download';
@@ -401,7 +402,8 @@
     }
 
     if (lowerInput.includes('skill') || lowerInput.includes('tech') || lowerInput.includes('stack')) {
-      return "Kevin is skilled in Python, JavaScript, TypeScript, React, Svelte, Node.js, and has experience with AI/ML, data science, and full-stack development!";
+      return `Kevin's current focus is ${skillFocus}.\n\n` +
+        skillCategories.map(category => `- **${category.title}:** ${category.skills.join(', ')}`).join('\n');
     }
     if (lowerInput.includes('experience') || lowerInput.includes('work') || lowerInput.includes('job')) {
       return "Kevin has experience in software engineering, AI/ML development, and building web applications. Check out the Experience section!";

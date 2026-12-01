@@ -28,8 +28,9 @@ even if the app bundle fails. Use `npm run preview` to verify the built HTML.
 
 ### Visual Effects System
 - **Starfield** (`src/lib/starfield.js`) - Sparse stars, cached blue-violet nebula wisps, gentle pointer parallax, and reduced-motion support. App mounts it and calls its returned cleanup function on unmount.
-- **Robotics Workbench** (`src/lib/robotWorkbench.js`) - Interactive Three.js scene managed by RobotWorkbench, with local URDF assets. Exposes select, pause, reset, and dispose methods.
-- The headline glitch lives in Hero; the page background has no glitch or code overlays.
+- **Robotics Workbench** (`src/lib/robotWorkbench.js`) - Interactive Three.js scene managed by RobotWorkbench, with local URDF assets. Exposes select, pause, reset, setView, inspectArm, getArmJoints, setArmJoint, and dispose methods. Joint controls pause animation and use the model's actual URDF limits; values are simulated, with no hardware connection.
+- Project notes live in `src/lib/projects.js`; verified merged PRs live in `src/lib/contributions.js`. Keep facts and source links in the prerendered HTML, including collapsed details. Asset provenance is recorded in `docs/project-media.md`.
+- The page uses restrained charcoal surfaces and cyan accents. The full-screen circuit asset loader remains in `index.html`.
 
 ### AI Chatbot (Minerva)
 - **Component**: `src/components/OwlChatButton.svelte` - Animated owl character with chat interface, speech recognition, and text-to-speech

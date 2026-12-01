@@ -7,12 +7,12 @@
   let music;
 
   const navItems = [
-    { href: '#about', label: 'About' },
-    { href: '#experience', label: 'Experience' },
     { href: '#projects', label: 'Projects' },
     { href: '#wins', label: 'Wins' },
     { href: '#talks', label: 'Talks' },
-    { href: '#skills', label: 'Skills' },
+    { href: '#open-source', label: 'Open source' },
+    { href: '#about', label: 'About' },
+    { href: '#experience', label: 'Experience' },
     { href: '#contact', label: 'Contact' }
   ];
 
@@ -37,9 +37,9 @@
   });
 </script>
 
-<nav>
+<nav aria-label="Main navigation">
   <div class="nav-container">
-    <a href="#hero" class="logo">KRV</a>
+    <a href="#hero" class="logo" aria-label="Kevin Rohan Vaz, home">krv<span>.engineer</span></a>
 
     <button class="menu-toggle" on:click={toggleMenu} aria-label="Toggle menu" aria-expanded={isMenuOpen} aria-controls="nav-links">
       <span class:open={isMenuOpen}></span>
@@ -78,232 +78,31 @@
 </nav>
 
 <style>
-  nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 1001;
-    background: rgba(5, 5, 10, 0.95);
-    backdrop-filter: blur(10px);
-    border-bottom: 3px solid;
-    border-image: linear-gradient(90deg, var(--accent-secondary), var(--accent), var(--accent)) 1;
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1001; background: #0b1012ed; backdrop-filter: blur(14px); border-bottom: 1px solid var(--border-muted); }
+  .nav-container { max-width: 1440px; margin: 0 auto; padding: 0.75rem 2.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .logo { font: 1.125rem/1.5 var(--font-mono); color: var(--text-primary); white-space: nowrap; }
+  .logo span { color: var(--text-muted); }
+  ul { display: flex; align-items: center; gap: 0.25rem; list-style: none; }
+  li a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 0.65rem; color: var(--text-secondary); font-size: 0.875rem; }
+  li a:hover { color: var(--accent); }
+  .github-link { border: 1px solid var(--border-muted); border-radius: 4px; margin-left: 0.5rem; }
+  .music-toggle, .menu-toggle { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text-muted); cursor: pointer; }
+  .music-toggle:hover, .menu-toggle:hover { background: var(--surface-raised); color: var(--accent); }
+  .menu-toggle { display: none; border-color: var(--border-muted); }
+  .menu-toggle span { display: block; width: 18px; height: 2px; background: currentColor; position: relative; }
+  .menu-toggle span::before, .menu-toggle span::after { content: ''; position: absolute; left: 0; width: 18px; height: 2px; background: currentColor; }
+  .menu-toggle span::before { top: -6px; }
+  .menu-toggle span::after { top: 6px; }
+  .menu-toggle span.open { background: transparent; }
+  .menu-toggle span.open::before { top: 0; transform: rotate(45deg); }
+  .menu-toggle span.open::after { top: 0; transform: rotate(-45deg); }
+  @media (max-width: 1100px) {
+    .menu-toggle { display: grid; }
+    .nav-container { flex-wrap: wrap; }
+    ul { display: none; flex-wrap: wrap; width: 100%; padding: 0.5rem 0; border-top: 1px solid var(--border-muted); }
+    ul.open { display: flex; }
+    li a { padding: 0.5rem 0.75rem; }
+    .github-link { margin-left: 0; }
   }
-
-  .nav-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 1rem 2rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .logo {
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--text-primary);
-    letter-spacing: -0.04em;
-    transition: all 0.3s ease;
-    position: relative;
-  }
-
-  .logo:hover {
-    transform: scale(1.1);
-  }
-
-  ul {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    list-style: none;
-  }
-
-  li a {
-    color: var(--text-primary);
-    font-weight: 600;
-    letter-spacing: 0;
-    font-size: var(--text-small-size);
-    padding: 0.5rem 1rem;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative;
-    border: 2px solid transparent;
-  }
-
-  li a::before {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    width: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--accent-secondary), var(--accent));
-    transition: all 0.3s ease;
-    transform: translateX(-50%);
-  }
-
-  li a:hover::before {
-    width: 100%;
-  }
-
-  li a:hover {
-    color: var(--accent);
-  }
-
-  .github-link {
-    padding: 0.5rem 1.25rem !important;
-    border: 2px solid var(--accent) !important;
-    border-radius: 0 !important;
-    color: var(--accent) !important;
-    box-shadow: 3px 3px 0 var(--accent-secondary);
-    background: transparent;
-  }
-
-  .github-link::before {
-    display: none !important;
-  }
-
-  .github-link:hover {
-    background: var(--accent) !important;
-    color: var(--text-on-accent) !important;
-    transform: translate(-3px, -3px);
-    box-shadow: 6px 6px 0 var(--accent-secondary);
-  }
-
-  .music-toggle {
-    padding: 0.5rem;
-    border: 2px solid var(--accent);
-    background: transparent;
-    color: var(--accent);
-    box-shadow: 3px 3px 0 var(--accent-secondary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .music-toggle:hover {
-    background: var(--accent);
-    color: var(--text-on-accent);
-    transform: translate(-3px, -3px);
-    box-shadow: 6px 6px 0 var(--accent-secondary);
-  }
-
-  .music-toggle svg {
-    display: block;
-  }
-
-  li:has(.music-toggle) {
-    display: flex;
-    align-items: center;
-    margin-left: 0.5rem;
-  }
-
-  .menu-toggle {
-    display: none;
-    background: none;
-    border: 2px solid var(--accent);
-    cursor: pointer;
-    padding: 0.75rem;
-    transition: all 0.3s ease;
-  }
-
-  .menu-toggle:hover {
-    background: rgba(0, 255, 255, 0.1);
-    box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
-  }
-
-  .menu-toggle span {
-    display: block;
-    width: 24px;
-    height: 3px;
-    background: var(--accent);
-    position: relative;
-    transition: all 0.3s ease;
-  }
-
-  .menu-toggle span::before,
-  .menu-toggle span::after {
-    content: '';
-    position: absolute;
-    width: 24px;
-    height: 3px;
-    background: var(--accent);
-    transition: all 0.3s ease;
-  }
-
-  .menu-toggle span::before {
-    top: -8px;
-    background: var(--accent-secondary);
-  }
-
-  .menu-toggle span::after {
-    top: 8px;
-    background: var(--accent);
-  }
-
-  .menu-toggle span.open {
-    background: transparent;
-  }
-
-  .menu-toggle span.open::before {
-    transform: rotate(45deg);
-    top: 0;
-    background: var(--accent);
-  }
-
-  .menu-toggle span.open::after {
-    transform: rotate(-45deg);
-    top: 0;
-    background: var(--accent);
-  }
-
-  @media (max-width: 1024px) {
-    .menu-toggle {
-      display: block;
-    }
-
-    ul {
-      position: absolute;
-      top: 100%;
-      max-height: calc(100dvh - 6rem);
-      overflow-y: auto;
-      left: 0;
-      right: 0;
-      flex-direction: column;
-      background: rgba(5, 5, 10, 0.98);
-      padding: 1.5rem 2rem;
-      gap: 0.5rem;
-      transform: translateY(-100%);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      border-bottom: 3px solid;
-      border-image: linear-gradient(90deg, var(--accent-secondary), var(--accent), var(--accent)) 1;
-    }
-
-    ul.open {
-      transform: translateY(0);
-      opacity: 1;
-      visibility: visible;
-      pointer-events: all;
-    }
-
-    li a {
-      display: block;
-      padding: 0.75rem 1rem;
-      border-left: 3px solid transparent;
-    }
-
-    li a:hover {
-      border-left-color: var(--accent);
-      background: rgba(0, 255, 255, 0.1);
-    }
-
-    li a::before {
-      display: none;
-    }
-  }
+  @media (max-width: 640px) { .nav-container { padding: 0.65rem 1.25rem; } }
 </style>

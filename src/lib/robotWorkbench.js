@@ -4,7 +4,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // URDF coordinates are Z-up. All stage coordinates below are Y-up.
-export function createRobotWorkbench(canvas, { onSelect, onStatus }) {
+export function createRobotWorkbench(canvas, { onSelect, onStatus, onViewChange = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -20,12 +20,13 @@ export function createRobotWorkbench(canvas, { onSelect, onStatus }) {
   canvas.style.touchAction = 'pan-y';
   controls.enablePan = false;
   controls.enableZoom = false;
-  controls.minPolarAngle = Math.PI / 5;
+  controls.minPolarAngle = 0.08;
   controls.maxPolarAngle = Math.PI / 2.35;
   controls.minAzimuthAngle = -Math.PI / 3;
   controls.maxAzimuthAngle = Math.PI / 3;
   controls.update();
   controls.saveState();
+  controls.addEventListener('start', () => onViewChange('custom'));
 
   // Low cool room light preserves silhouettes; the desk lamp supplies the key light.
   scene.add(new THREE.HemisphereLight(0xb2c8ed, 0x33251b, 0.8));
@@ -696,6 +697,7 @@ export function createRobotWorkbench(canvas, { onSelect, onStatus }) {
   let armAttention = 0;
   let selected = null;
   let paused = false;
+  let manualArmPose = false;
   let inView = true;
   let frame;
   let time = 0;
@@ -877,7 +879,7 @@ export function createRobotWorkbench(canvas, { onSelect, onStatus }) {
     render();
   }
   function updateArmPose() {
-    if (!arm) return;
+    if (!arm || manualArmPose) return;
     const activePose = {
       '1': 0.1 + Math.sin(time * 0.4) * 0.15,
       '2': -0.65 + Math.sin(time * 0.55) * 0.12,
@@ -902,6 +904,37 @@ export function createRobotWorkbench(canvas, { onSelect, onStatus }) {
       headLookRotation.setFromAxisAngle(headLookAxis, -gazeY * 0.2);
       reachyHead.quaternion.premultiply(headLookRotation);
     }
+  }
+  const jointLabels = ['Base rotation', 'Shoulder', 'Elbow', 'Wrist pitch', 'Wrist rotation', 'Gripper'];
+  function getArmJoints() {
+    if (!arm) return [];
+    return jointLabels.map((label, index) => {
+      const id = String(index + 1);
+      const joint = arm.joints[id];
+      // Keep the slider inside the limits supplied by the loaded URDF.
+      return { id, label, min: Math.ceil(THREE.MathUtils.radToDeg(joint.limit.lower)), max: Math.floor(THREE.MathUtils.radToDeg(joint.limit.upper)), value: THREE.MathUtils.radToDeg(joint.angle) };
+    });
+  }
+  function setArmJoint(id, degrees) {
+    const joint = arm?.joints[id];
+    if (!joint || !Object.hasOwn(armRestPose, id) || !Number.isFinite(degrees)) return;
+    paused = true;
+    manualArmPose = true;
+    arm.setJointValue(id, THREE.MathUtils.clamp(THREE.MathUtils.degToRad(degrees), joint.limit.lower, joint.limit.upper));
+    render();
+  }
+  function setView(view) {
+    const positions = { bench: [5.2, 4.4, 9.6], front: [-0.35, 3.5, 11.5], top: [-0.35, 11.5, 1] };
+    if (!Object.hasOwn(positions, view)) return;
+    // Flush residual drag damping so a preset stays deterministic, even during a drag.
+    controls.enableDamping = false;
+    controls.update();
+    controls.target.set(-0.35, 0.65, 0);
+    camera.position.set(...positions[view]);
+    controls.update();
+    controls.enableDamping = true;
+    onViewChange(view);
+    render();
   }
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
@@ -996,8 +1029,12 @@ export function createRobotWorkbench(canvas, { onSelect, onStatus }) {
   frame = requestAnimationFrame(loop);
   return {
     select,
-    pause(value) { paused = value; },
-    reset() { controls.reset(); render(); },
+    pause(value) { paused = value; if (!value) manualArmPose = false; },
+    inspectArm() { paused = true; manualArmPose = true; return getArmJoints(); },
+    getArmJoints,
+    setArmJoint,
+    setView,
+    reset() { setView('bench'); },
     dispose() {
       disposed = true;
       abort.abort();

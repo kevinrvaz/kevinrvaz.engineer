@@ -16,6 +16,16 @@ test('workbench knowledge is available even without extracted page content', () 
   }
 });
 
+test('engineering notes and merged contributions remain available to Minerva', () => {
+  const { content } = buildSystemPrompt({
+    projects: [{ title: 'SketchBot', notes: [{ title: 'Constraints', description: 'Pencil friction and motor jitters' }], resources: [{ label: 'Build story', href: '#wins' }] }],
+    contributions: [{ repo: 'pact-foundation/pact-js #1663', title: 'Matching rules', description: 'Message bindings', merged: '2026-02-10', href: 'https://github.com/pact-foundation/pact-js/pull/1663' }],
+  });
+  for (const value of ['Constraints: Pencil friction and motor jitters', 'Build story: #wins', 'https://github.com/pact-foundation/pact-js/pull/1663', 'Merged 2026-02-10', 'no hardware connection', 'six model joints']) {
+    assert.ok(content.includes(value), value);
+  }
+});
+
 test('prompt preserves main content, section navigation, repository links, and all responsibilities', () => {
   const { content } = buildSystemPrompt({
     hero: 'I build software, AI, and robots.',

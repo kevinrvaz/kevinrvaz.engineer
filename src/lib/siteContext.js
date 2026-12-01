@@ -30,13 +30,18 @@ export function extractPageContext(document = globalThis.document) {
   const projects = [];
   document.querySelectorAll('.project-card').forEach(card => {
     const title = card.querySelector('h3, h4')?.textContent?.trim();
-    const description = card.querySelector('p')?.textContent?.trim();
+    const description = card.querySelector('.project-description')?.textContent?.trim();
     const stars = card.querySelector('.stars')?.textContent?.trim();
     const tags = [];
     card.querySelectorAll('.tag').forEach(tag => tags.push(tag.textContent?.trim()));
     const github = card.querySelector('a[href*="github"]')?.getAttribute('href');
+    const notes = Array.from(card.querySelectorAll('.engineering-notes dl > div')).map(note => ({
+      title: note.querySelector('dt')?.textContent?.trim(),
+      description: note.querySelector('dd')?.textContent?.trim(),
+    }));
+    const resources = Array.from(card.querySelectorAll('.project-links a')).map(link => ({ label: link.textContent?.trim(), href: link.getAttribute('href') }));
     if (title) {
-      projects.push({ title, description, stars, tags, github });
+      projects.push({ title, description, stars, tags, github, notes, resources });
     }
   });
 
@@ -76,6 +81,16 @@ export function extractPageContext(document = globalThis.document) {
       })),
     });
   });
+
+  // Open source ranking and selected work
+  const contributionRanking = document.querySelector('#open-source .ranking-summary')?.textContent?.replace(/\s+/g, ' ')?.trim();
+  const contributions = Array.from(document.querySelectorAll('#open-source .contribution')).map(item => ({
+    title: item.querySelector('h3')?.textContent?.trim(),
+    repo: item.querySelector('.repo')?.textContent?.trim(),
+    href: item.querySelector('a')?.getAttribute('href'),
+    description: item.querySelector('p')?.textContent?.trim(),
+    merged: item.querySelector('time')?.getAttribute('datetime'),
+  }));
 
   // Skills by category
   const skillCategories = [];
@@ -127,6 +142,8 @@ export function extractPageContext(document = globalThis.document) {
     highlights,
     experiences,
     projects,
+    contributions,
+    contributionRanking,
     talks,
     wins,
     skillCategories,

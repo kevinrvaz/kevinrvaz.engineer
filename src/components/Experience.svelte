@@ -80,241 +80,40 @@
 </script>
 
 <section id="experience">
+  <p class="section-kicker">Work history</p>
   <h2>Experience</h2>
   <div class="timeline">
     {#each experiences as exp, i}
-      <div class="timeline-item" style="animation-delay: {i * 0.2}s">
-        <div class="timeline-marker"></div>
+      <article class="timeline-item">
+        <div class="meta"><span class="period">{exp.period}</span><span class="location">{exp.location}</span></div>
         <div class="timeline-content">
-          <div class="timeline-header">
-            <div>
-              <h3>{exp.title}</h3>
-              <p class="company">{exp.company}</p>
-            </div>
-            <div class="meta">
-              <span class="period">{exp.period}</span>
-              <span class="location">{exp.location}</span>
-            </div>
-          </div>
-          <ul>
-            {#each exp.description as item}
-              <li>{item}</li>
-            {/each}
-          </ul>
+          <p class="company">{exp.company}</p>
+          <h3>{exp.title}</h3>
+          {#if i < 2}
+            <ul>{#each exp.description.slice(0, 2) as item}<li>{item}</li>{/each}</ul>
+          {/if}
+          <details>
+            <summary>{i < 2 ? 'More about this role' : 'Role details'}</summary>
+            <ul>{#each exp.description.slice(i < 2 ? 2 : 0) as item}<li>{item}</li>{/each}</ul>
+          </details>
         </div>
-      </div>
+      </article>
     {/each}
   </div>
 </section>
 
 <style>
-  .timeline {
-    position: relative;
-    padding-left: 3rem;
-  }
-
-  .timeline::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: linear-gradient(to bottom, var(--accent-secondary), var(--accent), var(--accent), transparent);
-    box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
-  }
-
-  .timeline-item {
-    position: relative;
-    margin-bottom: 3rem;
-    opacity: 0;
-    animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  .timeline-item:nth-child(even) {
-    animation-name: slideInRight;
-  }
-
-  @keyframes slideInLeft {
-    from {
-      opacity: 0;
-      transform: translateX(-50px) rotate(-2deg);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0) rotate(0deg);
-    }
-  }
-
-  @keyframes slideInRight {
-    from {
-      opacity: 0;
-      transform: translateX(50px) rotate(2deg);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0) rotate(0deg);
-    }
-  }
-
-  .timeline-marker {
-    position: absolute;
-    left: -3.5rem;
-    top: 0.5rem;
-    width: 20px;
-    height: 20px;
-    background: linear-gradient(135deg, var(--accent-secondary), var(--accent));
-    box-shadow:
-      0 0 20px rgba(255, 0, 255, 0.8),
-      0 0 40px rgba(0, 255, 255, 0.5);
-    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-    animation: pulse-marker 2s ease-in-out infinite;
-  }
-
-  @keyframes pulse-marker {
-    0%, 100% {
-      transform: scale(1) rotate(0deg);
-      box-shadow:
-        0 0 20px rgba(255, 0, 255, 0.8),
-        0 0 40px rgba(0, 255, 255, 0.5);
-    }
-    50% {
-      transform: scale(1.2) rotate(45deg);
-      box-shadow:
-        0 0 30px rgba(255, 0, 255, 1),
-        0 0 60px rgba(0, 255, 255, 0.8);
-    }
-  }
-
-  .timeline-content {
-    background: rgba(10, 10, 20, 0.9);
-    border: 3px solid var(--accent);
-    border-radius: 0;
-    padding: 1.5rem;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative;
-    box-shadow: 6px 6px 0 var(--accent-secondary);
-  }
-
-  .timeline-content::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(circle at top right, rgba(255, 0, 255, 0.1), transparent 50%);
-    pointer-events: none;
-  }
-
-  .timeline-content:hover {
-    border-color: var(--accent);
-    transform: translate(-4px, -4px);
-    box-shadow: 10px 10px 0 var(--accent-secondary);
-  }
-
-  .timeline-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 1rem;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-
-  h3 {
-    font-size: var(--text-card-title-size);
-    color: var(--text-primary);
-    margin-bottom: 0.25rem;
-    letter-spacing: -0.02em;
-
-    font-weight: 600;
-
-    line-height: 1.35;
-  }
-
-  .company {
-    color: var(--accent);
-    font-weight: 600;
-    font-size: var(--text-body-size);
-  }
-
-  .meta {
-    text-align: right;
-  }
-
-  .period {
-    display: inline-block;
-    background: var(--surface-raised);
-    color: var(--text-secondary);
-    padding: 0.25rem 0.75rem;
-    font-family: var(--font-sans);
-    font-size: var(--text-small-size);
-    font-weight: 500;
-    margin-bottom: 0.25rem;
-
-    border: 1px solid var(--border-muted);
-
-    border-radius: 4px;
-  }
-
-  .location {
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    display: block;
-  }
-
-  ul {
-    list-style: none;
-    padding: 0;
-    margin-top: 1rem;
-  }
-
-  li {
-    position: relative;
-    padding-left: 1.5rem;
-    margin-bottom: 0.75rem;
-    color: var(--text-secondary);
-    transition: all 0.3s ease;
-
-    font-size: var(--text-body-size);
-
-    line-height: var(--body-leading);
-  }
-
-  li:hover {
-    color: var(--text-primary);
-    transform: translateX(5px);
-  }
-
-  li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 8px;
-    width: 8px;
-    height: 8px;
-    background: var(--accent);
-    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
-  }
-
-  @media (max-width: 600px) {
-    .timeline-header {
-      flex-direction: column;
-    }
-
-    .meta {
-      text-align: left;
-    }
-
-    .timeline {
-      padding-left: 2rem;
-    }
-
-    .timeline-marker {
-      left: -2.5rem;
-      width: 16px;
-      height: 16px;
-    }
-  }
+  .timeline { margin-top: 2rem; border-top: 1px solid var(--border-muted); }
+  .timeline-item { display: grid; grid-template-columns: 16rem 1fr; gap: 2rem; padding: 1.75rem 0; border-bottom: 1px solid var(--border-muted); }
+  .meta { color: var(--text-muted); font-size: 0.8125rem; }
+  .period { font-family: var(--font-mono); }
+  .location { display: block; margin-top: 0.5rem; }
+  .company { color: var(--accent); font-size: 1rem; margin-bottom: 0.25rem; }
+  h3 { font-size: 1.25rem; line-height: 1.4; font-weight: 550; letter-spacing: -0.02em; }
+  ul { padding-left: 1.2rem; margin-top: 1rem; color: var(--text-secondary); }
+  li { margin-bottom: 0.5rem; padding-left: 0.25rem; }
+  li::marker { color: var(--text-muted); }
+  summary { color: var(--text-muted); font-size: 0.875rem; padding: 0.65rem 0; }
+  summary:hover { color: var(--accent); }
+  @media (max-width: 760px) { .timeline-item { grid-template-columns: 1fr; gap: 0.75rem; } .location { display: none; } }
 </style>
